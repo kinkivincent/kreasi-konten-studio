@@ -10,33 +10,141 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AdeganRouteImport } from './routes/adegan'
+import { Route as IdeRouteImport } from './routes/ide'
+import { Route as NaskahRouteImport } from './routes/naskah'
+import { Route as PromptGambarRouteImport } from './routes/prompt-gambar'
+import { Route as PromptVideoRouteImport } from './routes/prompt-video'
+import { Route as SeoRouteImport } from './routes/seo'
+import { Route as ThumbnailRouteImport } from './routes/thumbnail'
+import { Route as VoiceOverRouteImport } from './routes/voice-over'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdeganRoute = AdeganRouteImport.update({
+  id: '/adegan',
+  path: '/adegan',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const IdeRoute = IdeRouteImport.update({
+  id: '/ide',
+  path: '/ide',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NaskahRoute = NaskahRouteImport.update({
+  id: '/naskah',
+  path: '/naskah',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptGambarRoute = PromptGambarRouteImport.update({
+  id: '/prompt-gambar',
+  path: '/prompt-gambar',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PromptVideoRoute = PromptVideoRouteImport.update({
+  id: '/prompt-video',
+  path: '/prompt-video',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SeoRoute = SeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ThumbnailRoute = ThumbnailRouteImport.update({
+  id: '/thumbnail',
+  path: '/thumbnail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VoiceOverRoute = VoiceOverRouteImport.update({
+  id: '/voice-over',
+  path: '/voice-over',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/adegan': typeof AdeganRoute
+  '/ide': typeof IdeRoute
+  '/naskah': typeof NaskahRoute
+  '/prompt-gambar': typeof PromptGambarRoute
+  '/prompt-video': typeof PromptVideoRoute
+  '/seo': typeof SeoRoute
+  '/thumbnail': typeof ThumbnailRoute
+  '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/adegan': typeof AdeganRoute
+  '/ide': typeof IdeRoute
+  '/naskah': typeof NaskahRoute
+  '/prompt-gambar': typeof PromptGambarRoute
+  '/prompt-video': typeof PromptVideoRoute
+  '/seo': typeof SeoRoute
+  '/thumbnail': typeof ThumbnailRoute
+  '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/adegan': typeof AdeganRoute
+  '/ide': typeof IdeRoute
+  '/naskah': typeof NaskahRoute
+  '/prompt-gambar': typeof PromptGambarRoute
+  '/prompt-video': typeof PromptVideoRoute
+  '/seo': typeof SeoRoute
+  '/thumbnail': typeof ThumbnailRoute
+  '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/adegan'
+    | '/ide'
+    | '/naskah'
+    | '/prompt-gambar'
+    | '/prompt-video'
+    | '/seo'
+    | '/thumbnail'
+    | '/voice-over'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/adegan'
+    | '/ide'
+    | '/naskah'
+    | '/prompt-gambar'
+    | '/prompt-video'
+    | '/seo'
+    | '/thumbnail'
+    | '/voice-over'
+  id:
+    | '__root__'
+    | '/'
+    | '/adegan'
+    | '/ide'
+    | '/naskah'
+    | '/prompt-gambar'
+    | '/prompt-video'
+    | '/seo'
+    | '/thumbnail'
+    | '/voice-over'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AdeganRoute: typeof AdeganRoute
+  IdeRoute: typeof IdeRoute
+  NaskahRoute: typeof NaskahRoute
+  PromptGambarRoute: typeof PromptGambarRoute
+  PromptVideoRoute: typeof PromptVideoRoute
+  SeoRoute: typeof SeoRoute
+  ThumbnailRoute: typeof ThumbnailRoute
+  VoiceOverRoute: typeof VoiceOverRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +156,75 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/adegan': {
+      id: '/adegan'
+      path: '/adegan'
+      fullPath: '/adegan'
+      preLoaderRoute: typeof AdeganRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/ide': {
+      id: '/ide'
+      path: '/ide'
+      fullPath: '/ide'
+      preLoaderRoute: typeof IdeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/naskah': {
+      id: '/naskah'
+      path: '/naskah'
+      fullPath: '/naskah'
+      preLoaderRoute: typeof NaskahRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt-gambar': {
+      id: '/prompt-gambar'
+      path: '/prompt-gambar'
+      fullPath: '/prompt-gambar'
+      preLoaderRoute: typeof PromptGambarRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prompt-video': {
+      id: '/prompt-video'
+      path: '/prompt-video'
+      fullPath: '/prompt-video'
+      preLoaderRoute: typeof PromptVideoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/seo': {
+      id: '/seo'
+      path: '/seo'
+      fullPath: '/seo'
+      preLoaderRoute: typeof SeoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/thumbnail': {
+      id: '/thumbnail'
+      path: '/thumbnail'
+      fullPath: '/thumbnail'
+      preLoaderRoute: typeof ThumbnailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/voice-over': {
+      id: '/voice-over'
+      path: '/voice-over'
+      fullPath: '/voice-over'
+      preLoaderRoute: typeof VoiceOverRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AdeganRoute: AdeganRoute,
+  IdeRoute: IdeRoute,
+  NaskahRoute: NaskahRoute,
+  PromptGambarRoute: PromptGambarRoute,
+  PromptVideoRoute: PromptVideoRoute,
+  SeoRoute: SeoRoute,
+  ThumbnailRoute: ThumbnailRoute,
+  VoiceOverRoute: VoiceOverRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

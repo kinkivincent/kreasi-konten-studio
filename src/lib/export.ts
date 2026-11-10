@@ -1,0 +1,48 @@
+import type { Project } from "./studio-types";
+import { scriptToText } from "./studio-types";
+
+export function projectToMarkdown(p: Project): string {
+  const out: string[] = [`# ${p.name}`, p.isDemo ? "> DEMO — contoh manual, bukan hasil AI." : "", `Niche: ${p.niche || "-"}`, ""];
+  if (p.selectedIdea) {
+    out.push("## 1. Ide", `**${p.selectedIdea.title}**`, `Hook: ${p.selectedIdea.hook}`, `Angle: ${p.selectedIdea.angle}`, "");
+  }
+  if (p.script) out.push("## 2. Naskah", scriptToText(p.script), "");
+  if (p.scenes.length) {
+    out.push("## 3. Adegan");
+    for (const s of p.scenes) out.push(`### Adegan ${s.number} · ${s.durationSec} dtk · ${s.shotType}`, `Visual: ${s.visual}`, `Narasi: ${s.narration}`, `Mood: ${s.mood} · Transisi: ${s.transition}`, "");
+  }
+  if (p.imagePrompts.length) {
+    out.push("## 4. Prompt Gambar");
+    for (const ip of p.imagePrompts) out.push(`### Adegan ${ip.sceneNumber}`, ip.prompt, `Negative: ${ip.negativePrompt}`, "");
+  }
+  if (p.videoPrompts.length) {
+    out.push("## 5. Prompt Video");
+    for (const vp of p.videoPrompts) out.push(`### Adegan ${vp.sceneNumber} · ${vp.durationSec} dtk`, vp.prompt, `Kamera: ${vp.cameraMovement} · Gerak: ${vp.subjectMotion}`, "");
+  }
+  if (p.voiceOver) {
+    out.push("## Voice-over", `Arahan: ${p.voiceOver.voiceDirection}`, ...p.voiceOver.lines.map((l) => `- (${l.direction}) ${l.text}`), "");
+  }
+  if (p.thumbnails.length) {
+    out.push("## Thumbnail");
+    for (const t of p.thumbnails) out.push(`- **${t.headline}** ${t.subtext} — ${t.composition}`);
+    out.push("");
+  }
+  if (p.seo) {
+    out.push("## SEO", "Judul:", ...p.seo.titles.map((t) => `- ${t}`), "", p.seo.description, "", `Tag: ${p.seo.tags.join(", ")}`, `Hashtag: ${p.seo.hashtags.join(" ")}`, "");
+  }
+  return out.filter((l, i, a) => !(l === "" && a[i - 1] === "")).join("\n");
+}
+
+export function downloadText(filename: string, content: string, type = "text/markdown") {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+export function slugify(s: string) {
+  return s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "").slice(0, 60) || "proyek";
+}
