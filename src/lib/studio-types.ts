@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { NICHE_KEYS, VIDEO_FORMATS, type NicheKey } from "./niches";
 
 /* ---------- Output shapes (what each AI tool returns) ---------- */
 
@@ -9,7 +10,15 @@ export type Idea = {
   format: string;
   targetEmotion: string;
   viralScore: number;
+  /** Why it attracts viewers (potensi menarik penonton). */
   reason: string;
+  /** Story Director fields — absent on ideas saved before the niche update. */
+  theme?: string;
+  premise?: string;
+  conflict?: string;
+  beginning?: string;
+  middle?: string;
+  end?: string;
 };
 
 export type ScriptSegment = { label: string; timing: string; text: string; visualNote: string };
@@ -29,6 +38,11 @@ export type Scene = {
   narration: string;
   mood: string;
   transition: string;
+  /** Action & movement of character/objects. */
+  action?: string;
+  expression?: string;
+  /** Location & atmosphere. */
+  location?: string;
 };
 
 export type ImagePrompt = {
@@ -78,7 +92,13 @@ export type Seo = {
 export type Project = {
   id: string;
   name: string;
+  /** Free-text topic (main topic for "lainnya", extra focus for the two main niches). */
   niche: string;
+  nicheKey: NicheKey;
+  /** Mukbang only: user explicitly chose to feature Oren. */
+  includeOren: boolean;
+  targetDurationSec: number;
+  videoFormat: string;
   isDemo: boolean;
   createdAt: number;
   updatedAt: number;
@@ -97,73 +117,111 @@ export type Project = {
 
 const text = (max: number) => z.string().trim().max(max);
 
-export const PLATFORMS = ["YouTube Shorts", "TikTok", "Instagram Reels"] as const;
+export const nicheRef = z.object({ key: z.enum(NICHE_KEYS), includeOren: z.boolean() });
+export type NicheRef = z.infer<typeof nicheRef>;
 
-export const ideasInput = z.object({
-  niche: text(200).min(2, "Isi niche/topik minimal 2 karakter"),
-  audience: text(200),
-  platform: z.enum(PLATFORMS),
-  tone: text(80),
-  count: z.number().int().min(3).max(10),
+export const STORY_MODES = ["mandiri", "bersambung"] as const;
+
+export const ideasInput = z
+  .object({
+    niche: nicheRef,
+    topic: text(200),
+    theme: text(80),
+    audience: text(200),
+    format: z.enum(VIDEO_FORMATS),
+    tone: text(80),
+    count: z.number().int().min(1).max(10),
+    durationSec: z.number().int().min(15).max(180),
+    storyMode: z.enum(STORY_MODES),
+    history: z.array(z.object({ title: text(200), premise: text(400) })).max(40),
+  })
+  .refine((d) => d.niche.key !== "lainnya" || d.topic.length >= 2, {
+    message: "Isi niche/topik minimal 2 karakter",
+    path: ["topic"],
+  });
+
+const ideaRef = z.object({
+  title: text(300),
+  hook: text(600),
+  angle: text(1000),
+  premise: text(1000),
+  conflict: text(1000),
+  beginning: text(1000),
+  middle: text(1000),
+  end: text(1000),
 });
 
-const ideaRef = z.object({ title: text(300), hook: text(600), angle: text(1000) });
-
 export const scriptInput = z.object({
+  niche: nicheRef,
   idea: ideaRef,
   durationSec: z.number().int().min(15).max(180),
+  format: text(60),
   style: text(100),
   notes: text(1000),
 });
 
 const sceneRef = z.object({
-  number: z.number().int().min(1).max(50),
+  number: z.number().int().min(1).max(60),
   visual: text(1500),
   narration: text(1500),
   mood: text(200),
   shotType: text(200),
   durationSec: z.number().min(0).max(120),
+  action: text(800),
+  expression: text(300),
+  location: text(500),
 });
+export const MAX_SCENES = 40;
 
 export const scenesInput = z.object({
+  niche: nicheRef,
   title: text(300),
-  scriptText: text(10000).min(20, "Naskah terlalu pendek"),
-  sceneCount: z.number().int().min(3).max(15),
+  scriptText: text(12000).min(20, "Naskah terlalu pendek"),
+  /** 0 = let the AI decide from the target duration. */
+  sceneCount: z.number().int().min(0).max(MAX_SCENES),
+  targetDurationSec: z.number().int().min(10).max(180),
   visualStyle: text(150),
 });
 
 export const ASPECT_RATIOS = ["9:16", "16:9", "1:1"] as const;
 
 export const imagePromptsInput = z.object({
+  niche: nicheRef,
   title: text(300),
-  scenes: z.array(sceneRef).min(1).max(20),
+  scenes: z.array(sceneRef).min(1).max(MAX_SCENES),
   style: text(150),
   aspectRatio: z.enum(ASPECT_RATIOS),
   character: text(600),
 });
 
 export const videoPromptsInput = z.object({
+  niche: nicheRef,
   title: text(300),
-  scenes: z.array(sceneRef).min(1).max(20),
-  imagePrompts: z.array(z.object({ sceneNumber: z.number().int(), prompt: text(3000) })).max(20),
+  scenes: z.array(sceneRef).min(1).max(MAX_SCENES),
+  imagePrompts: z
+    .array(z.object({ sceneNumber: z.number().int(), prompt: text(3000) }))
+    .max(MAX_SCENES),
   targetTool: text(60),
 });
 
 export const voiceOverInput = z.object({
+  niche: nicheRef,
   title: text(300),
-  scriptText: text(10000).min(20, "Naskah terlalu pendek"),
-  scenes: z.array(z.object({ number: z.number().int(), narration: text(1500) })).max(20),
+  scriptText: text(12000).min(20, "Naskah terlalu pendek"),
+  scenes: z.array(z.object({ number: z.number().int(), narration: text(1500) })).max(MAX_SCENES),
   voiceCharacter: text(150),
   tone: text(100),
 });
 
 export const thumbnailInput = z.object({
+  niche: nicheRef,
   title: text(300).min(3, "Isi judul video"),
   summary: text(3000),
   style: text(150),
 });
 
 export const seoInput = z.object({
+  niche: nicheRef,
   title: text(300).min(3, "Isi judul video"),
   summary: text(4000),
   keyword: text(150),
@@ -189,3 +247,32 @@ export function scriptToText(script: Script): string {
     `CTA: ${script.cta}`,
   ].join("\n\n");
 }
+
+export const nicheOf = (p: Pick<Project, "nicheKey" | "includeOren">): NicheRef => ({
+  key: p.nicheKey,
+  includeOren: p.nicheKey === "mukbang" && p.includeOren,
+});
+
+/** Scene fields sent to the server (fills defaults for scenes saved before the update). */
+export const sceneForAi = (s: Scene) => ({
+  number: s.number,
+  visual: s.visual,
+  narration: s.narration,
+  mood: s.mood,
+  shotType: s.shotType,
+  durationSec: s.durationSec,
+  action: s.action ?? "",
+  expression: s.expression ?? "",
+  location: s.location ?? "",
+});
+
+export const ideaForAi = (i: Idea) => ({
+  title: i.title,
+  hook: i.hook,
+  angle: i.angle,
+  premise: i.premise ?? "",
+  conflict: i.conflict ?? "",
+  beginning: i.beginning ?? "",
+  middle: i.middle ?? "",
+  end: i.end ?? "",
+});
