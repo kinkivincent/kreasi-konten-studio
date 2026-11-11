@@ -5,7 +5,18 @@ import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  CopyButton, DemoNotice, EmptyResult, Field, GenerateButton, GeneratingSkeleton, NeedsPrevious, NextStep, PageHeader, Panel, ProjectWorkspace, SimpleSelect,
+  CopyButton,
+  DemoNotice,
+  EmptyResult,
+  Field,
+  GenerateButton,
+  GeneratingSkeleton,
+  NeedsPrevious,
+  NextStep,
+  PageHeader,
+  Panel,
+  ProjectWorkspace,
+  SimpleSelect,
 } from "@/components/studio/workspace";
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScenes } from "@/lib/ai.functions";
@@ -16,7 +27,11 @@ export const Route = createFileRoute("/adegan")({
   head: () => ({
     meta: [
       { title: "Story Scene Breakdown — Studio Konten AI" },
-      { name: "description", content: "Pecah naskah video pendek menjadi adegan visual: shot, durasi, narasi, mood, dan transisi." },
+      {
+        name: "description",
+        content:
+          "Pecah naskah video pendek menjadi adegan visual: shot, durasi, narasi, mood, dan transisi.",
+      },
       { property: "og:title", content: "Story Scene Breakdown — Studio Konten AI" },
       { property: "og:description", content: "Storyboard teks siap produksi dari naskah kamu." },
       { property: "og:type", content: "website" },
@@ -25,7 +40,12 @@ export const Route = createFileRoute("/adegan")({
   }),
   component: () => (
     <>
-      <PageHeader icon={Clapperboard} eyebrow="Langkah 03 · Adegan" title="Breakdown Adegan" description="Ubah naskah jadi storyboard teks: tiap adegan punya shot, durasi, visual, narasi, mood, dan transisi." />
+      <PageHeader
+        icon={Clapperboard}
+        eyebrow="Langkah 03 · Adegan"
+        title="Breakdown Adegan"
+        description="Ubah naskah jadi storyboard teks: tiap adegan punya shot, durasi, visual, narasi, mood, dan transisi."
+      />
       <DemoNotice />
       <ProjectWorkspace render={() => <SceneWorkspace />} />
     </>
@@ -33,7 +53,14 @@ export const Route = createFileRoute("/adegan")({
 });
 
 const COUNTS = ["4", "5", "6", "8", "10", "12"] as const;
-const STYLES = ["Sinematik realistis", "Dokumenter", "Anime", "Animasi 3D", "Ilustrasi flat", "Vlog POV"] as const;
+const STYLES = [
+  "Sinematik realistis",
+  "Dokumenter",
+  "Anime",
+  "Animasi 3D",
+  "Ilustrasi flat",
+  "Vlog POV",
+] as const;
 
 function SceneWorkspace() {
   const { active, updateActive } = useStudio();
@@ -53,24 +80,52 @@ function SceneWorkspace() {
 
   const total = active.scenes.reduce((a, s) => a + s.durationSec, 0);
   const allText = active.scenes
-    .map((s) => `ADEGAN ${s.number} (${s.durationSec} dtk · ${s.shotType})\nVisual: ${s.visual}\nNarasi: ${s.narration}\nMood: ${s.mood} · Transisi: ${s.transition}`)
+    .map(
+      (s) =>
+        `ADEGAN ${s.number} (${s.durationSec} dtk · ${s.shotType})\nVisual: ${s.visual}\nNarasi: ${s.narration}\nMood: ${s.mood} · Transisi: ${s.transition}`,
+    )
     .join("\n\n");
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
       <div className="space-y-6">
         <Panel title="Sumber: naskah">
-          {!active.script && <div className="mb-3"><NeedsPrevious text="Belum ada naskah. Tulis dengan AI, atau tempel naskahmu sendiri di bawah." to="/naskah" cta="Ke Naskah" /></div>}
-          <Textarea value={scriptText} onChange={(e) => setScriptText(e.target.value)} rows={10} placeholder="Tempel naskah di sini…" aria-label="Naskah sumber" className="font-mono text-xs" />
+          {!active.script && (
+            <div className="mb-3">
+              <NeedsPrevious
+                text="Belum ada naskah. Tulis dengan AI, atau tempel naskahmu sendiri di bawah."
+                to="/naskah"
+                cta="Ke Naskah"
+              />
+            </div>
+          )}
+          <Textarea
+            value={scriptText}
+            onChange={(e) => setScriptText(e.target.value)}
+            rows={10}
+            placeholder="Tempel naskah di sini…"
+            aria-label="Naskah sumber"
+            className="font-mono text-xs"
+          />
         </Panel>
         <Panel title="Pengaturan">
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3">
               <Field label="Jumlah adegan">
-                <SimpleSelect value={count} onChange={setCount} options={COUNTS} ariaLabel="Jumlah adegan" />
+                <SimpleSelect
+                  value={count}
+                  onChange={setCount}
+                  options={COUNTS}
+                  ariaLabel="Jumlah adegan"
+                />
               </Field>
               <Field label="Gaya visual">
-                <SimpleSelect value={style} onChange={setStyle} options={STYLES} ariaLabel="Gaya visual" />
+                <SimpleSelect
+                  value={style}
+                  onChange={setStyle}
+                  options={STYLES}
+                  ariaLabel="Gaya visual"
+                />
               </Field>
             </div>
             <GenerateButton loading={loading} onClick={generate}>
@@ -84,16 +139,33 @@ function SceneWorkspace() {
         {loading ? (
           <GeneratingSkeleton rows={5} />
         ) : active.scenes.length === 0 ? (
-          <EmptyResult icon={Clapperboard} text="Adegan hasil AI akan muncul di sini sebagai storyboard yang bisa diedit." />
+          <EmptyResult
+            icon={Clapperboard}
+            text="Adegan hasil AI akan muncul di sini sebagai storyboard yang bisa diedit."
+          />
         ) : (
           <>
-            <Panel title="Timeline" aside={<div className="flex items-center gap-3"><span className="font-mono text-xs text-muted-foreground">{active.scenes.length} adegan · {Math.round(total)} dtk</span><CopyButton text={allText} label="Salin semua" /></div>} className="mb-4">
+            <Panel
+              title="Timeline"
+              aside={
+                <div className="flex items-center gap-3">
+                  <span className="font-mono text-xs text-muted-foreground">
+                    {active.scenes.length} adegan · {Math.round(total)} dtk
+                  </span>
+                  <CopyButton text={allText} label="Salin semua" />
+                </div>
+              }
+              className="mb-4"
+            >
               <div className="flex h-10 overflow-hidden rounded-lg border border-border">
                 {active.scenes.map((s, i) => (
                   <div
                     key={i}
                     style={{ flexGrow: Math.max(s.durationSec, 0.5) }}
-                    className={"grid place-items-center border-r border-background font-mono text-[11px] last:border-r-0 " + (i % 2 ? "bg-primary/25" : "bg-primary/45")}
+                    className={
+                      "grid place-items-center border-r border-background font-mono text-[11px] last:border-r-0 " +
+                      (i % 2 ? "bg-primary/25" : "bg-primary/45")
+                    }
                     title={`Adegan ${s.number}: ${s.durationSec} dtk`}
                   >
                     {s.number}
@@ -107,9 +179,21 @@ function SceneWorkspace() {
                   <div className="sprocket h-2.5 bg-surface" />
                   <div className="grid gap-4 p-5 md:grid-cols-[90px_1fr]">
                     <div>
-                      <p className="font-display text-5xl leading-none text-primary">{String(s.number).padStart(2, "0")}</p>
+                      <p className="font-display text-5xl leading-none text-primary">
+                        {String(s.number).padStart(2, "0")}
+                      </p>
                       <div className="mt-2 flex items-center gap-1">
-                        <Input type="number" min={0} step={0.5} value={s.durationSec} onChange={(e) => setScene(i, { durationSec: Number(e.target.value) || 0 })} className="h-7 w-16 px-2 font-mono text-xs" aria-label={`Durasi adegan ${s.number}`} />
+                        <Input
+                          type="number"
+                          min={0}
+                          step={0.5}
+                          value={s.durationSec}
+                          onChange={(e) =>
+                            setScene(i, { durationSec: Number(e.target.value) || 0 })
+                          }
+                          className="h-7 w-16 px-2 font-mono text-xs"
+                          aria-label={`Durasi adegan ${s.number}`}
+                        />
                         <span className="text-xs text-muted-foreground">dtk</span>
                       </div>
                     </div>
@@ -120,10 +204,20 @@ function SceneWorkspace() {
                         <Badge variant="signal">→ {s.transition}</Badge>
                       </div>
                       <Field label="Visual">
-                        <Textarea value={s.visual} onChange={(e) => setScene(i, { visual: e.target.value })} rows={2} />
+                        <Textarea
+                          value={s.visual}
+                          onChange={(e) => setScene(i, { visual: e.target.value })}
+                          rows={2}
+                          className="[field-sizing:content]"
+                        />
                       </Field>
                       <Field label="Narasi">
-                        <Textarea value={s.narration} onChange={(e) => setScene(i, { narration: e.target.value })} rows={2} className="italic" />
+                        <Textarea
+                          value={s.narration}
+                          onChange={(e) => setScene(i, { narration: e.target.value })}
+                          rows={2}
+                          className="italic [field-sizing:content]"
+                        />
                       </Field>
                     </div>
                   </div>

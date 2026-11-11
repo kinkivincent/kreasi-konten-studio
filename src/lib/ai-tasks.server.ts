@@ -64,7 +64,13 @@ export const SCHEMAS = {
   }),
   videoPrompts: obj({
     prompts: arr(
-      obj({ sceneNumber: int, prompt: str, cameraMovement: str, subjectMotion: str, durationSec: num }),
+      obj({
+        sceneNumber: int,
+        prompt: str,
+        cameraMovement: str,
+        subjectMotion: str,
+        durationSec: num,
+      }),
     ),
   }),
   voiceOver: obj({
@@ -117,7 +123,8 @@ function extractText(response: unknown): string | null {
 class RefusalError extends Error {}
 
 function friendlyError(error: unknown): string {
-  if (error instanceof RefusalError) return "AI menolak permintaan ini. Coba ubah topik atau kata-katanya.";
+  if (error instanceof RefusalError)
+    return "AI menolak permintaan ini. Coba ubah topik atau kata-katanya.";
   if (error instanceof PaymentRequiredError)
     return "Kredit AI di workspace habis. Tambahkan kredit di pengaturan workspace Lovable, lalu coba lagi.";
   if (error instanceof RateLimitError)

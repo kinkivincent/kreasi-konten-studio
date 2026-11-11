@@ -85,9 +85,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Studio Konten AI" },
-      { name: "description", content: "Studio produksi konten video pendek berbahasa Indonesia dengan AI." },
+      {
+        name: "description",
+        content: "Studio produksi konten video pendek berbahasa Indonesia dengan AI.",
+      },
       { property: "og:title", content: "Studio Konten AI" },
-      { property: "og:description", content: "Studio produksi konten video pendek berbahasa Indonesia dengan AI." },
+      {
+        property: "og:description",
+        content: "Studio produksi konten video pendek berbahasa Indonesia dengan AI.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -135,7 +141,7 @@ function RootComponent() {
           {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
           <Outlet />
         </AppShell>
-        <Toaster richColors position="top-right" theme="dark" />
+        <Toaster richColors position="bottom-right" theme="dark" />
       </StudioProvider>
     </QueryClientProvider>
   );

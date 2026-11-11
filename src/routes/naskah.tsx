@@ -5,7 +5,18 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
-  CopyButton, DemoNotice, EmptyResult, Field, GenerateButton, GeneratingSkeleton, NeedsPrevious, NextStep, PageHeader, Panel, ProjectWorkspace, SimpleSelect,
+  CopyButton,
+  DemoNotice,
+  EmptyResult,
+  Field,
+  GenerateButton,
+  GeneratingSkeleton,
+  NeedsPrevious,
+  NextStep,
+  PageHeader,
+  Panel,
+  ProjectWorkspace,
+  SimpleSelect,
 } from "@/components/studio/workspace";
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScript } from "@/lib/ai.functions";
@@ -16,7 +27,11 @@ export const Route = createFileRoute("/naskah")({
   head: () => ({
     meta: [
       { title: "AI Script Generator YouTube Shorts — Studio Konten AI" },
-      { name: "description", content: "Tulis naskah YouTube Shorts berbahasa Indonesia dengan hook kuat, segmen bertiming, dan CTA." },
+      {
+        name: "description",
+        content:
+          "Tulis naskah YouTube Shorts berbahasa Indonesia dengan hook kuat, segmen bertiming, dan CTA.",
+      },
       { property: "og:title", content: "AI Script Generator YouTube Shorts — Studio Konten AI" },
       { property: "og:description", content: "Naskah Shorts siap rekam, bisa diedit langsung." },
       { property: "og:type", content: "website" },
@@ -25,7 +40,12 @@ export const Route = createFileRoute("/naskah")({
   }),
   component: () => (
     <>
-      <PageHeader icon={ScrollText} eyebrow="Langkah 02 · Naskah" title="Naskah YouTube Shorts" description="AI menulis naskah dari ide terpilih. Semua bagian bisa kamu edit langsung—perubahan tersimpan otomatis." />
+      <PageHeader
+        icon={ScrollText}
+        eyebrow="Langkah 02 · Naskah"
+        title="Naskah YouTube Shorts"
+        description="AI menulis naskah dari ide terpilih. Semua bagian bisa kamu edit langsung—perubahan tersimpan otomatis."
+      />
       <DemoNotice />
       <ProjectWorkspace render={() => <ScriptWorkspace />} />
     </>
@@ -40,7 +60,14 @@ const DURATIONS = [
 ] as const;
 type Duration = (typeof DURATIONS)[number]["value"];
 
-const STYLES = ["Storytelling cepat", "Edukatif santai", "Misteri & suspense", "Komedi ringan", "Motivasi", "Dokumenter"] as const;
+const STYLES = [
+  "Storytelling cepat",
+  "Edukatif santai",
+  "Misteri & suspense",
+  "Komedi ringan",
+  "Motivasi",
+  "Dokumenter",
+] as const;
 
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
@@ -56,16 +83,25 @@ function ScriptWorkspace() {
 
   const generate = async () => {
     if (!idea) return;
-    const res = await run({ idea: { title: idea.title, hook: idea.hook, angle: idea.angle }, durationSec: Number(duration), style, notes });
+    const res = await run({
+      idea: { title: idea.title, hook: idea.hook, angle: idea.angle },
+      durationSec: Number(duration),
+      style,
+      notes,
+    });
     if (res) updateActive({ script: res });
   };
 
-  const setScript = (patch: Partial<Script>) => script && updateActive({ script: { ...script, ...patch } });
+  const setScript = (patch: Partial<Script>) =>
+    script && updateActive({ script: { ...script, ...patch } });
   const setSegment = (i: number, patch: Partial<ScriptSegment>) =>
-    script && setScript({ segments: script.segments.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
+    script &&
+    setScript({ segments: script.segments.map((s, j) => (j === i ? { ...s, ...patch } : s)) });
 
   const fullText = script ? scriptToText(script) : "";
-  const spoken = script ? [script.hook, ...script.segments.map((s) => s.text), script.cta].join(" ") : "";
+  const spoken = script
+    ? [script.hook, ...script.segments.map((s) => s.text), script.cta].join(" ")
+    : "";
   const words = wordCount(spoken);
 
   return (
@@ -78,19 +114,38 @@ function ScriptWorkspace() {
               <p className="italic text-muted-foreground">“{idea.hook}”</p>
             </div>
           ) : (
-            <NeedsPrevious text="Belum ada ide terpilih untuk proyek ini." to="/ide" cta="Pilih ide dulu" />
+            <NeedsPrevious
+              text="Belum ada ide terpilih untuk proyek ini."
+              to="/ide"
+              cta="Pilih ide dulu"
+            />
           )}
         </Panel>
         <Panel title="Pengaturan">
           <div className="space-y-4">
             <Field label="Durasi target">
-              <SimpleSelect value={duration} onChange={setDuration} options={DURATIONS} ariaLabel="Durasi target" />
+              <SimpleSelect
+                value={duration}
+                onChange={setDuration}
+                options={DURATIONS}
+                ariaLabel="Durasi target"
+              />
             </Field>
             <Field label="Gaya penyampaian">
-              <SimpleSelect value={style} onChange={setStyle} options={STYLES} ariaLabel="Gaya penyampaian" />
+              <SimpleSelect
+                value={style}
+                onChange={setStyle}
+                options={STYLES}
+                ariaLabel="Gaya penyampaian"
+              />
             </Field>
             <Field label="Catatan (opsional)">
-              <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} rows={3} placeholder="mis. sebut nama channel di akhir, hindari kata kasar" />
+              <Textarea
+                value={notes}
+                onChange={(e) => setNotes(e.target.value)}
+                rows={3}
+                placeholder="mis. sebut nama channel di akhir, hindari kata kasar"
+              />
             </Field>
             <GenerateButton loading={loading} onClick={generate} disabled={!idea}>
               {script ? "Tulis ulang naskah" : "Tulis naskah"}
@@ -103,7 +158,10 @@ function ScriptWorkspace() {
         {loading ? (
           <GeneratingSkeleton />
         ) : !script ? (
-          <EmptyResult icon={ScrollText} text="Naskah dari AI akan tampil di sini dan bisa diedit per bagian." />
+          <EmptyResult
+            icon={ScrollText}
+            text="Naskah dari AI akan tampil di sini dan bisa diedit per bagian."
+          />
         ) : (
           <Panel
             title="Naskah"
@@ -118,29 +176,78 @@ function ScriptWorkspace() {
           >
             <div className="space-y-4">
               <Field label="Judul">
-                <Input value={script.title} onChange={(e) => setScript({ title: e.target.value })} />
+                <Input
+                  value={script.title}
+                  onChange={(e) => setScript({ title: e.target.value })}
+                />
               </Field>
               <Field label="Hook (0–3 detik)">
-                <Textarea value={script.hook} onChange={(e) => setScript({ hook: e.target.value })} rows={2} className="border-primary/40 text-base font-semibold" />
+                <Textarea
+                  value={script.hook}
+                  onChange={(e) => setScript({ hook: e.target.value })}
+                  rows={2}
+                  className="border-primary/40 text-base font-semibold"
+                />
               </Field>
               {script.segments.map((seg, i) => (
                 <div key={i} className="rounded-xl border border-border bg-surface p-4">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
-                    <Input value={seg.label} onChange={(e) => setSegment(i, { label: e.target.value })} className="h-8 w-36 font-semibold" aria-label="Label segmen" />
-                    <Input value={seg.timing} onChange={(e) => setSegment(i, { timing: e.target.value })} className="h-8 w-32 font-mono text-xs" aria-label="Timing segmen" />
-                    <Button variant="ghost" size="sm" className="ml-auto" aria-label="Hapus segmen" onClick={() => setScript({ segments: script.segments.filter((_, j) => j !== i) })}>
+                    <Input
+                      value={seg.label}
+                      onChange={(e) => setSegment(i, { label: e.target.value })}
+                      className="h-8 w-36 font-semibold"
+                      aria-label="Label segmen"
+                    />
+                    <Input
+                      value={seg.timing}
+                      onChange={(e) => setSegment(i, { timing: e.target.value })}
+                      className="h-8 w-32 font-mono text-xs"
+                      aria-label="Timing segmen"
+                    />
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="ml-auto"
+                      aria-label="Hapus segmen"
+                      onClick={() =>
+                        setScript({ segments: script.segments.filter((_, j) => j !== i) })
+                      }
+                    >
                       <Trash2 />
                     </Button>
                   </div>
-                  <Textarea value={seg.text} onChange={(e) => setSegment(i, { text: e.target.value })} rows={3} aria-label="Teks segmen" />
-                  <p className="mt-2 text-xs text-muted-foreground"><span className="font-semibold text-foreground">Visual:</span> {seg.visualNote}</p>
+                  <Textarea
+                    value={seg.text}
+                    onChange={(e) => setSegment(i, { text: e.target.value })}
+                    rows={3}
+                    aria-label="Teks segmen"
+                    className="[field-sizing:content]"
+                  />
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    <span className="font-semibold text-foreground">Visual:</span> {seg.visualNote}
+                  </p>
                 </div>
               ))}
-              <Button variant="glass" size="sm" onClick={() => setScript({ segments: [...script.segments, { label: "Segmen baru", timing: "", text: "", visualNote: "" }] })}>
+              <Button
+                variant="glass"
+                size="sm"
+                onClick={() =>
+                  setScript({
+                    segments: [
+                      ...script.segments,
+                      { label: "Segmen baru", timing: "", text: "", visualNote: "" },
+                    ],
+                  })
+                }
+              >
                 <Plus /> Tambah segmen
               </Button>
               <Field label="CTA">
-                <Textarea value={script.cta} onChange={(e) => setScript({ cta: e.target.value })} rows={2} />
+                <Textarea
+                  value={script.cta}
+                  onChange={(e) => setScript({ cta: e.target.value })}
+                  rows={2}
+                />
               </Field>
             </div>
           </Panel>

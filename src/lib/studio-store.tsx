@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import type { Project } from "./studio-types";
 import { emptyProject } from "./workflow";
 import { makeDemoProject } from "./demo-project";
@@ -46,7 +54,12 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const setActive = useCallback((id: string) => setState((s) => ({ ...s, activeId: id })), []);
 
   const createProject = useCallback((name: string, niche: string) => {
-    const project = emptyProject(crypto.randomUUID(), name.trim() || "Proyek tanpa judul", niche.trim(), Date.now());
+    const project = emptyProject(
+      crypto.randomUUID(),
+      name.trim() || "Proyek tanpa judul",
+      niche.trim(),
+      Date.now(),
+    );
     setState((s) => ({ projects: [project, ...s.projects], activeId: project.id }));
     return project;
   }, []);
@@ -93,7 +106,16 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       renameProject,
       updateActive,
     }),
-    [hydrated, state, setActive, createProject, loadDemo, deleteProject, renameProject, updateActive],
+    [
+      hydrated,
+      state,
+      setActive,
+      createProject,
+      loadDemo,
+      deleteProject,
+      renameProject,
+      updateActive,
+    ],
   );
 
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;

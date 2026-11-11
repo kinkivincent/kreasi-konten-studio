@@ -46,8 +46,17 @@ export type VideoPrompt = {
   durationSec: number;
 };
 
-export type VoiceOverLine = { sceneNumber: number; text: string; direction: string; pauseAfterSec: number };
-export type VoiceOver = { voiceDirection: string; estimatedDurationSec: number; lines: VoiceOverLine[] };
+export type VoiceOverLine = {
+  sceneNumber: number;
+  text: string;
+  direction: string;
+  pauseAfterSec: number;
+};
+export type VoiceOver = {
+  voiceDirection: string;
+  estimatedDurationSec: number;
+  lines: VoiceOverLine[];
+};
 
 export type ThumbnailConcept = {
   headline: string;

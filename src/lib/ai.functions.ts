@@ -21,7 +21,14 @@ import {
 } from "./studio-types";
 
 const scenesBlock = (
-  scenes: { number: number; visual: string; narration: string; mood: string; shotType: string; durationSec: number }[],
+  scenes: {
+    number: number;
+    visual: string;
+    narration: string;
+    mood: string;
+    shotType: string;
+    durationSec: number;
+  }[],
 ) =>
   scenes
     .map(

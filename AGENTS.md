@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- AI calls live only in `src/lib/ai.functions.ts` (one `createServerFn` per tool, zod input from `src/lib/studio-types.ts`) and go through `runAiTask` in `src/lib/ai-tasks.server.ts` with strict JSON schemas — keeps prompts, model choice and error mapping server-side in one place.
+- Project data is stored per browser in localStorage via `StudioProvider` (`src/lib/studio-store.tsx`) — no accounts or backend database yet; move to Lovable Cloud when sign-in is added.
+- Workflow step order and "done" rules live in `src/lib/workflow.ts` and are covered by `src/test/workflow.test.ts` — dashboard and sidebar both read from it.
+- Sample content comes only from `src/lib/demo-project.ts` with `isDemo: true`, which the UI uses to show DEMO labels.

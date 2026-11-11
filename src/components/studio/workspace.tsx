@@ -1,12 +1,26 @@
 import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Copy, FolderPlus, Loader2, Sparkles, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Copy,
+  FolderPlus,
+  Loader2,
+  Sparkles,
+  type LucideIcon,
+} from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useStudio } from "@/lib/studio-store";
 import { cn } from "@/lib/utils";
 import type { NavPath } from "./nav";
@@ -41,7 +55,17 @@ export function PageHeader({
   );
 }
 
-export function Panel({ title, children, className, aside }: { title?: string; children: ReactNode; className?: string; aside?: ReactNode }) {
+export function Panel({
+  title,
+  children,
+  className,
+  aside,
+}: {
+  title?: string;
+  children: ReactNode;
+  className?: string;
+  aside?: ReactNode;
+}) {
   return (
     <section className={cn("film-panel p-5", className)}>
       {(title || aside) && (
@@ -55,26 +79,60 @@ export function Panel({ title, children, className, aside }: { title?: string; c
   );
 }
 
-export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
+export function Field({
+  label,
+  hint,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  children: ReactNode;
+}) {
   return (
     <div className="space-y-1.5">
-      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}</Label>
+      <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+      </Label>
       {children}
       {hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}
     </div>
   );
 }
 
-export function GenerateButton({ loading, onClick, children, disabled }: { loading: boolean; onClick: () => void; children: ReactNode; disabled?: boolean }) {
+export function GenerateButton({
+  loading,
+  onClick,
+  children,
+  disabled,
+}: {
+  loading: boolean;
+  onClick: () => void;
+  children: ReactNode;
+  disabled?: boolean;
+}) {
   return (
-    <Button variant="hero" size="lg" className="w-full" onClick={onClick} disabled={loading || disabled}>
+    <Button
+      variant="hero"
+      size="lg"
+      className="w-full"
+      onClick={onClick}
+      disabled={loading || disabled}
+    >
       {loading ? <Loader2 className="animate-spin" /> : <Sparkles />}
       {loading ? "AI sedang bekerja…" : children}
     </Button>
   );
 }
 
-export function CopyButton({ text, label = "Salin", className }: { text: string; label?: string; className?: string }) {
+export function CopyButton({
+  text,
+  label = "Salin",
+  className,
+}: {
+  text: string;
+  label?: string;
+  className?: string;
+}) {
   const [copied, setCopied] = useState(false);
   return (
     <Button
@@ -104,7 +162,9 @@ export function GeneratingSkeleton({ rows = 4 }: { rows?: number }) {
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className="animate-shimmer h-24 rounded-xl border border-border bg-muted/40" />
       ))}
-      <p className="text-center font-mono text-xs text-signal">Lovable AI sedang menulis… biasanya 10–40 detik</p>
+      <p className="text-center font-mono text-xs text-signal">
+        Lovable AI sedang menulis… biasanya 10–40 detik
+      </p>
     </div>
   );
 }
@@ -153,7 +213,8 @@ export function DemoNotice() {
     <div className="mb-6 flex items-center gap-3 rounded-xl border border-demo/40 bg-demo/10 p-3 text-sm">
       <Badge variant="demo">Demo</Badge>
       <span className="text-muted-foreground">
-        Isi proyek ini adalah contoh tulisan manual, bukan hasil AI. Tekan tombol buat untuk menggantinya dengan hasil AI asli.
+        Isi proyek ini adalah contoh tulisan manual, bukan hasil AI. Tekan tombol buat untuk
+        menggantinya dengan hasil AI asli.
       </span>
     </div>
   );
@@ -170,27 +231,39 @@ export function RequireProject({ children }: { children: ReactNode }) {
     <div className="film-panel mx-auto max-w-xl p-6">
       <FolderPlus className="mb-3 size-8 text-primary" />
       <h2 className="font-display text-3xl tracking-wide">Mulai proyek dulu</h2>
-      <p className="mb-5 text-sm text-muted-foreground">Semua hasil tiap alat disimpan dalam satu proyek video.</p>
+      <p className="mb-5 text-sm text-muted-foreground">
+        Semua hasil tiap alat disimpan dalam satu proyek video.
+      </p>
       <div className="space-y-4">
         <Field label="Nama proyek">
-          <Input value={name} onChange={(e) => setName(e.target.value)} placeholder="mis. Seri Fakta Sejarah Jawa" />
+          <Input
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder="mis. Seri Fakta Sejarah Jawa"
+          />
         </Field>
         <Field label="Niche / topik">
-          <Input value={niche} onChange={(e) => setNiche(e.target.value)} placeholder="mis. sejarah, kuliner, teknologi" />
+          <Input
+            value={niche}
+            onChange={(e) => setNiche(e.target.value)}
+            placeholder="mis. sejarah, kuliner, teknologi"
+          />
         </Field>
         <div className="flex flex-wrap gap-2">
           <Button variant="hero" onClick={() => createProject(name, niche)}>
             Buat proyek
           </Button>
           <Button variant="glass" onClick={loadDemo}>
-            Muat contoh <Badge variant="demo" className="ml-1">Demo</Badge>
+            Muat contoh{" "}
+            <Badge variant="demo" className="ml-1">
+              Demo
+            </Badge>
           </Button>
         </div>
       </div>
     </div>
   );
 }
-
 
 export function SimpleSelect<T extends string>({
   value,
@@ -223,5 +296,9 @@ export function SimpleSelect<T extends string>({
 /** Wraps a workspace so its local form state resets when the active project changes. */
 export function ProjectWorkspace({ render }: { render: (projectId: string) => ReactNode }) {
   const { active } = useStudio();
-  return <RequireProject>{active ? <div key={active.id}>{render(active.id)}</div> : null}</RequireProject>;
+  return (
+    <RequireProject>
+      {active ? <div key={active.id}>{render(active.id)}</div> : null}
+    </RequireProject>
+  );
 }

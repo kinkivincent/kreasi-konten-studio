@@ -30,7 +30,11 @@ export function AppSidebar() {
     return (
       <SidebarMenuItem key={item.url}>
         <SidebarMenuButton asChild isActive={isActive} tooltip={item.title}>
-          <Link to={item.url} onClick={() => setOpenMobile(false)} className="flex items-center gap-2">
+          <Link
+            to={item.url}
+            onClick={() => setOpenMobile(false)}
+            className="flex items-center gap-2"
+          >
             {item.step ? (
               <span
                 className={

@@ -6,11 +6,30 @@ const base = () => emptyProject("p1", "Uji", "kuliner", 0);
 
 describe("production workflow", () => {
   it("runs in the order Idea → Script → Scenes → Image Prompts → Video Prompts", () => {
-    expect(getWorkflow(base()).map((s) => s.path)).toEqual(["/ide", "/naskah", "/adegan", "/prompt-gambar", "/prompt-video"]);
+    expect(getWorkflow(base()).map((s) => s.path)).toEqual([
+      "/ide",
+      "/naskah",
+      "/adegan",
+      "/prompt-gambar",
+      "/prompt-video",
+    ]);
   });
 
   it("does not count generated ideas as done until one idea is selected", () => {
-    const p = { ...base(), ideas: [{ title: "A", hook: "h", angle: "a", format: "f", targetEmotion: "e", viralScore: 50, reason: "r" }] };
+    const p = {
+      ...base(),
+      ideas: [
+        {
+          title: "A",
+          hook: "h",
+          angle: "a",
+          format: "f",
+          targetEmotion: "e",
+          viralScore: 50,
+          reason: "r",
+        },
+      ],
+    };
     expect(getNextStep(p)?.path).toBe("/ide");
     expect(getProgressPercent(p)).toBe(0);
   });

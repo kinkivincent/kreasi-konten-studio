@@ -3,7 +3,18 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ImageIcon } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
-  CopyButton, DemoNotice, EmptyResult, Field, GenerateButton, GeneratingSkeleton, NeedsPrevious, NextStep, PageHeader, Panel, ProjectWorkspace, SimpleSelect,
+  CopyButton,
+  DemoNotice,
+  EmptyResult,
+  Field,
+  GenerateButton,
+  GeneratingSkeleton,
+  NeedsPrevious,
+  NextStep,
+  PageHeader,
+  Panel,
+  ProjectWorkspace,
+  SimpleSelect,
 } from "@/components/studio/workspace";
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateImagePrompts } from "@/lib/ai.functions";
@@ -14,23 +25,42 @@ export const Route = createFileRoute("/prompt-gambar")({
   head: () => ({
     meta: [
       { title: "AI Image Prompt Generator — Studio Konten AI" },
-      { name: "description", content: "Buat prompt gambar AI yang konsisten untuk setiap adegan video: Midjourney, Flux, Imagen, dan lainnya." },
+      {
+        name: "description",
+        content:
+          "Buat prompt gambar AI yang konsisten untuk setiap adegan video: Midjourney, Flux, Imagen, dan lainnya.",
+      },
       { property: "og:title", content: "AI Image Prompt Generator — Studio Konten AI" },
-      { property: "og:description", content: "Prompt gambar detail per adegan, lengkap dengan negative prompt." },
+      {
+        property: "og:description",
+        content: "Prompt gambar detail per adegan, lengkap dengan negative prompt.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: () => (
     <>
-      <PageHeader icon={ImageIcon} eyebrow="Langkah 04 · Prompt Gambar" title="Prompt Gambar AI" description="Satu prompt per adegan dengan gaya dan karakter yang konsisten. Prompt ditulis dalam bahasa Inggris agar optimal di generator gambar." />
+      <PageHeader
+        icon={ImageIcon}
+        eyebrow="Langkah 04 · Prompt Gambar"
+        title="Prompt Gambar AI"
+        description="Satu prompt per adegan dengan gaya dan karakter yang konsisten. Prompt ditulis dalam bahasa Inggris agar optimal di generator gambar."
+      />
       <DemoNotice />
       <ProjectWorkspace render={() => <ImageWorkspace />} />
     </>
   ),
 });
 
-const STYLES = ["Cinematic photorealistic", "Documentary photography", "Anime, Studio Ghibli-inspired", "3D animated, Pixar-like", "Watercolor illustration", "Dark moody film noir"] as const;
+const STYLES = [
+  "Cinematic photorealistic",
+  "Documentary photography",
+  "Anime, Studio Ghibli-inspired",
+  "3D animated, Pixar-like",
+  "Watercolor illustration",
+  "Dark moody film noir",
+] as const;
 
 function ImageWorkspace() {
   const { active, updateActive } = useStudio();
@@ -47,7 +77,14 @@ function ImageWorkspace() {
       style,
       aspectRatio: ratio,
       character,
-      scenes: active.scenes.map(({ number, visual, narration, mood, shotType, durationSec }) => ({ number, visual, narration, mood, shotType, durationSec })),
+      scenes: active.scenes.map(({ number, visual, narration, mood, shotType, durationSec }) => ({
+        number,
+        visual,
+        narration,
+        mood,
+        shotType,
+        durationSec,
+      })),
     });
     if (res) updateActive({ imagePrompts: res.prompts });
   };
@@ -60,21 +97,44 @@ function ImageWorkspace() {
       <div className="space-y-6">
         <Panel title="Sumber: adegan">
           {active.scenes.length ? (
-            <p className="text-sm text-muted-foreground">{active.scenes.length} adegan dari “{title}” akan dibuatkan prompt.</p>
+            <p className="text-sm text-muted-foreground">
+              {active.scenes.length} adegan dari “{title}” akan dibuatkan prompt.
+            </p>
           ) : (
-            <NeedsPrevious text="Belum ada adegan untuk proyek ini." to="/adegan" cta="Buat breakdown adegan" />
+            <NeedsPrevious
+              text="Belum ada adegan untuk proyek ini."
+              to="/adegan"
+              cta="Buat breakdown adegan"
+            />
           )}
         </Panel>
         <Panel title="Pengaturan">
           <div className="space-y-4">
             <Field label="Gaya visual">
-              <SimpleSelect value={style} onChange={setStyle} options={STYLES} ariaLabel="Gaya visual" />
+              <SimpleSelect
+                value={style}
+                onChange={setStyle}
+                options={STYLES}
+                ariaLabel="Gaya visual"
+              />
             </Field>
             <Field label="Rasio aspek">
-              <SimpleSelect value={ratio} onChange={setRatio} options={ASPECT_RATIOS} ariaLabel="Rasio aspek" />
+              <SimpleSelect
+                value={ratio}
+                onChange={setRatio}
+                options={ASPECT_RATIOS}
+                ariaLabel="Rasio aspek"
+              />
             </Field>
-            <Field label="Karakter konsisten (opsional)" hint="Deskripsi wajah/pakaian agar sama di semua adegan.">
-              <Input value={character} onChange={(e) => setCharacter(e.target.value)} placeholder="mis. pria 30-an, kemeja batik biru, kacamata" />
+            <Field
+              label="Karakter konsisten (opsional)"
+              hint="Deskripsi wajah/pakaian agar sama di semua adegan."
+            >
+              <Input
+                value={character}
+                onChange={(e) => setCharacter(e.target.value)}
+                placeholder="mis. pria 30-an, kemeja batik biru, kacamata"
+              />
             </Field>
             <GenerateButton loading={loading} onClick={generate} disabled={!active.scenes.length}>
               {active.imagePrompts.length ? "Buat ulang prompt" : "Buat prompt gambar"}
@@ -87,20 +147,36 @@ function ImageWorkspace() {
         {loading ? (
           <GeneratingSkeleton rows={5} />
         ) : active.imagePrompts.length === 0 ? (
-          <EmptyResult icon={ImageIcon} text="Prompt gambar per adegan akan muncul di sini, siap disalin ke generator gambar." />
+          <EmptyResult
+            icon={ImageIcon}
+            text="Prompt gambar per adegan akan muncul di sini, siap disalin ke generator gambar."
+          />
         ) : (
           <div className="space-y-3">
-            <div className="flex justify-end"><CopyButton text={all} label="Salin semua prompt" /></div>
+            <div className="flex justify-end">
+              <CopyButton text={all} label="Salin semua prompt" />
+            </div>
             {active.imagePrompts.map((p, i) => (
               <article key={i} className="film-panel p-5">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                  <h3 className="font-display text-2xl tracking-wide">Adegan {String(p.sceneNumber).padStart(2, "0")}</h3>
+                  <h3 className="font-display text-2xl tracking-wide">
+                    Adegan {String(p.sceneNumber).padStart(2, "0")}
+                  </h3>
                   <CopyButton text={p.prompt} label="Salin prompt" />
                 </div>
-                {sceneOf(p.sceneNumber) && <p className="mb-3 text-xs text-muted-foreground">{sceneOf(p.sceneNumber)?.visual}</p>}
-                <p className="rounded-lg border border-border bg-surface p-3 font-mono text-[13px] leading-relaxed">{p.prompt}</p>
+                {sceneOf(p.sceneNumber) && (
+                  <p className="mb-3 text-xs text-muted-foreground">
+                    {sceneOf(p.sceneNumber)?.visual}
+                  </p>
+                )}
+                <p className="rounded-lg border border-border bg-surface p-3 font-mono text-[13px] leading-relaxed">
+                  {p.prompt}
+                </p>
                 <div className="mt-3 flex flex-wrap items-start justify-between gap-2">
-                  <p className="text-xs text-muted-foreground"><span className="font-semibold text-destructive">Negative:</span> <span className="font-mono">{p.negativePrompt}</span></p>
+                  <p className="text-xs text-muted-foreground">
+                    <span className="font-semibold text-destructive">Negative:</span>{" "}
+                    <span className="font-mono">{p.negativePrompt}</span>
+                  </p>
                   <CopyButton text={p.negativePrompt} label="Salin negative" />
                 </div>
                 <p className="mt-2 text-xs text-signal">{p.styleNotes}</p>
@@ -108,7 +184,11 @@ function ImageWorkspace() {
             ))}
           </div>
         )}
-        <NextStep to="/prompt-video" label="Buat prompt video" ready={active.imagePrompts.length > 0} />
+        <NextStep
+          to="/prompt-video"
+          label="Buat prompt video"
+          ready={active.imagePrompts.length > 0}
+        />
       </div>
     </div>
   );
