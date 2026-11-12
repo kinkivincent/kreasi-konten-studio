@@ -21,7 +21,15 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScript } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { scriptInput, scriptToText, type Script, type ScriptSegment } from "@/lib/studio-types";
+import { DURATION_OPTIONS } from "@/lib/niches";
+import {
+  ideaForAi,
+  nicheOf,
+  scriptInput,
+  scriptToText,
+  type Script,
+  type ScriptSegment,
+} from "@/lib/studio-types";
 
 export const Route = createFileRoute("/naskah")({
   head: () => ({
@@ -52,12 +60,7 @@ export const Route = createFileRoute("/naskah")({
   ),
 });
 
-const DURATIONS = [
-  { value: "30", label: "30 detik" },
-  { value: "45", label: "45 detik" },
-  { value: "60", label: "60 detik" },
-  { value: "90", label: "90 detik" },
-] as const;
+const DURATIONS = DURATION_OPTIONS;
 type Duration = (typeof DURATIONS)[number]["value"];
 
 const STYLES = [
@@ -73,19 +76,28 @@ const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function ScriptWorkspace() {
   const { active, updateActive } = useStudio();
-  const [duration, setDuration] = useState<Duration>("45");
+  const [duration, setDurationState] = useState<Duration>(
+    (DURATIONS.find((d) => Number(d.value) === active?.targetDurationSec)?.value ??
+      "60") as Duration,
+  );
   const [style, setStyle] = useState<(typeof STYLES)[number]>("Storytelling cepat");
   const [notes, setNotes] = useState("");
   const { run, loading } = useAiAction(generateScript, scriptInput);
   if (!active) return null;
+  const setDuration = (v: Duration) => {
+    setDurationState(v);
+    updateActive({ targetDurationSec: Number(v) });
+  };
   const idea = active.selectedIdea;
   const script = active.script;
 
   const generate = async () => {
     if (!idea) return;
     const res = await run({
-      idea: { title: idea.title, hook: idea.hook, angle: idea.angle },
+      niche: nicheOf(active),
+      idea: ideaForAi(idea),
       durationSec: Number(duration),
+      format: active.videoFormat,
       style,
       notes,
     });

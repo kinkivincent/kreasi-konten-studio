@@ -21,7 +21,8 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScenes } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { scenesInput, scriptToText, type Scene } from "@/lib/studio-types";
+import { suggestSceneCount } from "@/lib/niches";
+import { nicheOf, scenesInput, scriptToText, type Scene } from "@/lib/studio-types";
 
 export const Route = createFileRoute("/adegan")({
   head: () => ({
@@ -52,7 +53,14 @@ export const Route = createFileRoute("/adegan")({
   ),
 });
 
-const COUNTS = ["4", "5", "6", "8", "10", "12"] as const;
+const COUNTS = [
+  { value: "0", label: "Otomatis sesuai durasi" },
+  ...["4", "6", "8", "10", "12", "16", "20", "24", "30", "36"].map((v) => ({
+    value: v,
+    label: `${v} adegan`,
+  })),
+] as const satisfies readonly { value: string; label: string }[];
+type Count = (typeof COUNTS)[number]["value"];
 const STYLES = [
   "Sinematik realistis",
   "Dokumenter",
@@ -65,24 +73,47 @@ const STYLES = [
 function SceneWorkspace() {
   const { active, updateActive } = useStudio();
   const [scriptText, setScriptText] = useState(active?.script ? scriptToText(active.script) : "");
-  const [count, setCount] = useState<(typeof COUNTS)[number]>("6");
-  const [style, setStyle] = useState<(typeof STYLES)[number]>("Sinematik realistis");
+  const [count, setCount] = useState<Count>("0");
+  const [style, setStyle] = useState<(typeof STYLES)[number]>(
+    active?.nicheKey === "oren" ? "Animasi 3D" : "Sinematik realistis",
+  );
   const { run, loading } = useAiAction(generateScenes, scenesInput);
   if (!active) return null;
   const title = active.script?.title ?? active.selectedIdea?.title ?? active.name;
 
   const generate = async () => {
-    const res = await run({ title, scriptText, sceneCount: Number(count), visualStyle: style });
+    const res = await run({
+      niche: nicheOf(active),
+      title,
+      scriptText,
+      sceneCount: Number(count),
+      targetDurationSec: active.targetDurationSec,
+      visualStyle: style,
+    });
     if (res) updateActive({ scenes: res.scenes.map((s, i) => ({ ...s, number: i + 1 })) });
   };
   const setScene = (i: number, patch: Partial<Scene>) =>
     updateActive((p) => ({ scenes: p.scenes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
 
   const total = active.scenes.reduce((a, s) => a + s.durationSec, 0);
+  const imageOf = (n: number) => active.imagePrompts.find((p) => p.sceneNumber === n);
+  const videoOf = (n: number) => active.videoPrompts.find((p) => p.sceneNumber === n);
+  const voOf = (n: number) => active.voiceOver?.lines.filter((l) => l.sceneNumber === n) ?? [];
   const allText = active.scenes
-    .map(
-      (s) =>
-        `ADEGAN ${s.number} (${s.durationSec} dtk · ${s.shotType})\nVisual: ${s.visual}\nNarasi: ${s.narration}\nMood: ${s.mood} · Transisi: ${s.transition}`,
+    .map((s) =>
+      [
+        `ADEGAN ${s.number} (${s.durationSec} dtk · ${s.shotType})`,
+        `Visual: ${s.visual}`,
+        s.action && `Aksi: ${s.action}`,
+        s.expression && `Ekspresi: ${s.expression}`,
+        s.location && `Lokasi & suasana: ${s.location}`,
+        `Narasi: ${s.narration}`,
+        `Mood: ${s.mood} · Transisi: ${s.transition}`,
+        imageOf(s.number) && `Prompt gambar: ${imageOf(s.number)?.prompt}`,
+        videoOf(s.number) && `Prompt video: ${videoOf(s.number)?.prompt}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
     )
     .join("\n\n");
 
@@ -110,6 +141,11 @@ function SceneWorkspace() {
         </Panel>
         <Panel title="Pengaturan">
           <div className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Target durasi proyek: {active.targetDurationSec} dtk · saran ±
+              {suggestSceneCount(active.targetDurationSec)} adegan. Semua peristiwa penting dari
+              awal sampai akhir tetap masuk.
+            </p>
             <div className="grid grid-cols-2 gap-3">
               <Field label="Jumlah adegan">
                 <SimpleSelect
@@ -150,7 +186,8 @@ function SceneWorkspace() {
               aside={
                 <div className="flex items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">
-                    {active.scenes.length} adegan · {Math.round(total)} dtk
+                    {active.scenes.length} adegan · {Math.round(total)}/{active.targetDurationSec}{" "}
+                    dtk
                   </span>
                   <CopyButton text={allText} label="Salin semua" />
                 </div>
@@ -211,7 +248,33 @@ function SceneWorkspace() {
                           className="[field-sizing:content]"
                         />
                       </Field>
-                      <Field label="Narasi">
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <Field label="Aksi & gerakan">
+                          <Textarea
+                            value={s.action ?? ""}
+                            onChange={(e) => setScene(i, { action: e.target.value })}
+                            rows={2}
+                            className="[field-sizing:content]"
+                          />
+                        </Field>
+                        <Field label="Ekspresi">
+                          <Textarea
+                            value={s.expression ?? ""}
+                            onChange={(e) => setScene(i, { expression: e.target.value })}
+                            rows={2}
+                            className="[field-sizing:content]"
+                          />
+                        </Field>
+                      </div>
+                      <Field label="Lokasi & suasana">
+                        <Textarea
+                          value={s.location ?? ""}
+                          onChange={(e) => setScene(i, { location: e.target.value })}
+                          rows={1}
+                          className="[field-sizing:content]"
+                        />
+                      </Field>
+                      <Field label="Narasi / voice-over">
                         <Textarea
                           value={s.narration}
                           onChange={(e) => setScene(i, { narration: e.target.value })}
@@ -219,6 +282,11 @@ function SceneWorkspace() {
                           className="italic [field-sizing:content]"
                         />
                       </Field>
+                      <SceneLinks
+                        image={imageOf(s.number)?.prompt}
+                        video={videoOf(s.number)?.prompt}
+                        vo={voOf(s.number).map((l) => l.text).join(" ")}
+                      />
                     </div>
                   </div>
                 </li>
@@ -228,6 +296,35 @@ function SceneWorkspace() {
         )}
         <NextStep to="/prompt-gambar" label="Buat prompt gambar" ready={active.scenes.length > 0} />
       </div>
+    </div>
+  );
+}
+
+function SceneLinks({ image, video, vo }: { image?: string; video?: string; vo?: string }) {
+  const items = [
+    { label: "Prompt gambar", text: image },
+    { label: "Prompt video", text: video },
+    { label: "Voice-over", text: vo },
+  ].filter((x): x is { label: string; text: string } => !!x.text);
+  if (!items.length)
+    return (
+      <p className="text-[11px] text-muted-foreground">
+        Prompt gambar, prompt video, dan voice-over adegan ini muncul di sini setelah dibuat.
+      </p>
+    );
+  return (
+    <div className="space-y-2 rounded-lg border border-border bg-surface p-3">
+      {items.map((x) => (
+        <div key={x.label}>
+          <div className="mb-0.5 flex items-center justify-between gap-2">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-primary">
+              {x.label}
+            </span>
+            <CopyButton text={x.text} label="Salin" className="h-6 px-2 text-[11px]" />
+          </div>
+          <p className="line-clamp-3 font-mono text-[11px] text-muted-foreground">{x.text}</p>
+        </div>
+      ))}
     </div>
   );
 }

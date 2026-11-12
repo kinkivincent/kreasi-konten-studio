@@ -2,11 +2,13 @@ import { useState, type ReactNode } from "react";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
+  Cat,
   Check,
   Copy,
   FolderPlus,
   Loader2,
   Sparkles,
+  UtensilsCrossed,
   type LucideIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -21,7 +23,18 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
 import { useStudio } from "@/lib/studio-store";
+import {
+  DEFAULT_DURATION_SEC,
+  DEFAULT_VIDEO_FORMAT,
+  DURATION_OPTIONS,
+  NICHES,
+  VIDEO_FORMATS,
+  type NicheKey,
+  type VideoFormat,
+} from "@/lib/niches";
+import type { Project } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
 import type { NavPath } from "./nav";
 
@@ -222,45 +235,209 @@ export function DemoNotice() {
 
 /** Renders children only when a project is active; otherwise offers to create one. */
 export function RequireProject({ children }: { children: ReactNode }) {
-  const { hydrated, active, createProject, loadDemo } = useStudio();
-  const [name, setName] = useState("");
-  const [niche, setNiche] = useState("");
+  const { hydrated, active, loadDemo } = useStudio();
   if (!hydrated) return <GeneratingSkeleton rows={2} />;
   if (active) return <>{children}</>;
   return (
-    <div className="film-panel mx-auto max-w-xl p-6">
+    <div className="film-panel mx-auto max-w-2xl p-6">
       <FolderPlus className="mb-3 size-8 text-primary" />
       <h2 className="font-display text-3xl tracking-wide">Mulai proyek dulu</h2>
       <p className="mb-5 text-sm text-muted-foreground">
-        Semua hasil tiap alat disimpan dalam satu proyek video.
+        Pilih niche, lalu semua hasil tiap alat disimpan dalam satu proyek video.
       </p>
-      <div className="space-y-4">
-        <Field label="Nama proyek">
-          <Input
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            placeholder="mis. Seri Fakta Sejarah Jawa"
-          />
-        </Field>
-        <Field label="Niche / topik">
-          <Input
-            value={niche}
-            onChange={(e) => setNiche(e.target.value)}
-            placeholder="mis. sejarah, kuliner, teknologi"
-          />
-        </Field>
-        <div className="flex flex-wrap gap-2">
-          <Button variant="hero" onClick={() => createProject(name, niche)}>
-            Buat proyek
-          </Button>
-          <Button variant="glass" onClick={loadDemo}>
-            Muat contoh{" "}
-            <Badge variant="demo" className="ml-1">
-              Demo
-            </Badge>
-          </Button>
+      <NewProjectForm />
+      <div className="mt-4 border-t border-border pt-4">
+        <Button variant="glass" size="sm" onClick={loadDemo}>
+          Muat contoh{" "}
+          <Badge variant="demo" className="ml-1">
+            Demo
+          </Badge>
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+export function NicheBadge({
+  project,
+  className,
+}: {
+  project: Pick<Project, "nicheKey" | "includeOren" | "niche">;
+  className?: string;
+}) {
+  const k = project.nicheKey;
+  return (
+    <Badge
+      variant={k === "oren" ? "oren" : k === "mukbang" ? "mukbang" : "outline"}
+      className={className}
+    >
+      {k === "lainnya" ? project.niche || NICHES.lainnya.label : NICHES[k].label}
+      {k === "mukbang" && project.includeOren && " + Oren"}
+    </Badge>
+  );
+}
+
+const NICHE_CHOICES: { key: NicheKey; icon: LucideIcon }[] = [
+  { key: "oren", icon: Cat },
+  { key: "mukbang", icon: UtensilsCrossed },
+  { key: "lainnya", icon: Sparkles },
+];
+
+/** Create-project form with the niche choice, used by the dashboard and empty workspaces. */
+export function NewProjectForm({
+  initialNiche = "oren",
+  onCreated,
+}: {
+  initialNiche?: NicheKey;
+  onCreated?: (p: Project) => void;
+}) {
+  const { createProject } = useStudio();
+  const [nicheKey, setNicheKey] = useState<NicheKey>(initialNiche);
+  const [name, setName] = useState("");
+  const [topic, setTopic] = useState("");
+  const [duration, setDuration] = useState<(typeof DURATION_OPTIONS)[number]["value"]>(
+    String(DEFAULT_DURATION_SEC) as "60",
+  );
+  const [format, setFormat] = useState<VideoFormat>(DEFAULT_VIDEO_FORMAT);
+  const [includeOren, setIncludeOren] = useState(false);
+  const needsTopic = nicheKey === "lainnya";
+
+  const submit = () => {
+    if (needsTopic && topic.trim().length < 2) {
+      toast.error("Isi niche/topik minimal 2 karakter");
+      return;
+    }
+    const p = createProject(name || `${NICHES[nicheKey].label} — proyek baru`, topic, {
+      nicheKey,
+      includeOren,
+      targetDurationSec: Number(duration),
+      videoFormat: format,
+    });
+    setName("");
+    setTopic("");
+    toast.success(`Proyek ${NICHES[nicheKey].label} dibuat dan dijadikan aktif`);
+    onCreated?.(p);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          Niche
+        </Label>
+        <div role="radiogroup" aria-label="Niche" className="mt-1.5 grid gap-2 sm:grid-cols-3">
+          {NICHE_CHOICES.map(({ key, icon: Icon }) => (
+            <button
+              key={key}
+              type="button"
+              role="radio"
+              aria-checked={nicheKey === key}
+              onClick={() => setNicheKey(key)}
+              className={cn(
+                "rounded-lg border p-3 text-left text-sm transition-colors",
+                nicheKey === key
+                  ? key === "oren"
+                    ? "border-oren bg-oren/10"
+                    : key === "mukbang"
+                      ? "border-mukbang bg-mukbang/10"
+                      : "border-primary bg-primary/10"
+                  : "border-border bg-surface hover:border-primary/40",
+              )}
+            >
+              <Icon
+                className={cn(
+                  "mb-1 size-4",
+                  key === "oren" ? "text-oren" : key === "mukbang" ? "text-mukbang" : "text-primary",
+                )}
+              />
+              <span className="block font-semibold">{NICHES[key].label}</span>
+              <span className="block text-[11px] leading-snug text-muted-foreground">
+                {NICHES[key].tagline}
+              </span>
+            </button>
+          ))}
         </div>
       </div>
+      <Field label="Nama proyek">
+        <Input
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          placeholder={
+            nicheKey === "oren"
+              ? "mis. Oren Cari Kerja — Eps 1"
+              : nicheKey === "mukbang"
+                ? "mis. Mukbang Seblak Level 10"
+                : "mis. Seri Misteri Nusantara"
+          }
+        />
+      </Field>
+      <Field
+        label={needsTopic ? "Niche / topik" : "Fokus topik (opsional)"}
+        hint={needsTopic ? undefined : "Kosongkan agar AI bebas memilih sesuai tema."}
+      >
+        <Input
+          value={topic}
+          onChange={(e) => setTopic(e.target.value)}
+          placeholder={
+            nicheKey === "oren"
+              ? "mis. Oren di kantor, Oren liburan ke pantai"
+              : nicheKey === "mukbang"
+                ? "mis. jajanan pasar malam, ramyeon"
+                : "mis. sejarah, kuliner, finansial"
+          }
+        />
+      </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Durasi video">
+          <SimpleSelect
+            value={duration}
+            onChange={setDuration}
+            options={DURATION_OPTIONS}
+            ariaLabel="Durasi video"
+          />
+        </Field>
+        <Field label="Format">
+          <SimpleSelect
+            value={format}
+            onChange={setFormat}
+            options={VIDEO_FORMATS}
+            ariaLabel="Format video"
+          />
+        </Field>
+      </div>
+      {nicheKey === "mukbang" && (
+        <label className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3 text-sm">
+          <Switch checked={includeOren} onCheckedChange={setIncludeOren} aria-label="Libatkan Oren" />
+          <span>
+            <span className="font-semibold">Libatkan karakter Oren</span>
+            <span className="block text-xs text-muted-foreground">
+              Biasanya mati. Nyalakan hanya jika kamu ingin Oren yang melakukan mukbang.
+            </span>
+          </span>
+        </label>
+      )}
+      <Button variant="hero" className="w-full" onClick={submit}>
+        <FolderPlus /> Buat & jadikan aktif
+      </Button>
+    </div>
+  );
+}
+
+/** Shows which project (and niche) the current tool is working on. */
+export function ActiveProjectBar() {
+  const { active } = useStudio();
+  if (!active) return null;
+  return (
+    <div className="mb-6 flex flex-wrap items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm">
+      <span className="text-muted-foreground">Proyek:</span>
+      <span className="font-semibold">{active.name}</span>
+      <NicheBadge project={active} />
+      <span className="font-mono text-xs text-muted-foreground">
+        {active.videoFormat} · {active.targetDurationSec} dtk
+      </span>
+      <Button asChild variant="link" size="sm" className="ml-auto h-auto px-0">
+        <Link to="/riwayat">Ganti proyek</Link>
+      </Button>
     </div>
   );
 }
@@ -298,6 +475,7 @@ export function ProjectWorkspace({ render }: { render: (projectId: string) => Re
   const { active } = useStudio();
   return (
     <RequireProject>
+      <ActiveProjectBar />
       {active ? <div key={active.id}>{render(active.id)}</div> : null}
     </RequireProject>
   );

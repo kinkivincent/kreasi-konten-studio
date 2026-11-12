@@ -15,7 +15,8 @@ import {
 } from "@/components/ui/sidebar";
 import { useStudio } from "@/lib/studio-store";
 import { getWorkflow } from "@/lib/workflow";
-import { dashboardNav, productionNav, publishNav, type NavItem } from "./nav";
+import { dashboardNav, historyNav, productionNav, publishNav, type NavItem } from "./nav";
+import { NicheBadge } from "./workspace";
 
 export function AppSidebar() {
   const { state, setOpenMobile } = useSidebar();
@@ -76,7 +77,10 @@ export function AppSidebar() {
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupContent>
-            <SidebarMenu>{renderItem(dashboardNav)}</SidebarMenu>
+            <SidebarMenu>
+              {renderItem(dashboardNav)}
+              {renderItem(historyNav)}
+            </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
@@ -86,13 +90,22 @@ export function AppSidebar() {
           </SidebarGroupContent>
         </SidebarGroup>
         <SidebarGroup>
-          <SidebarGroupLabel>Pasca Produksi & Publikasi</SidebarGroupLabel>
+          <SidebarGroupLabel>Alat Tambahan</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>{publishNav.map(renderItem)}</SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
       <SidebarFooter className="border-t border-sidebar-border">
+        {!collapsed && active && (
+          <div className="px-2 pt-1">
+            <p className="text-[10px] uppercase tracking-wider text-muted-foreground">
+              Proyek aktif
+            </p>
+            <p className="truncate text-sm font-semibold">{active.name}</p>
+            <NicheBadge project={active} className="mt-1" />
+          </div>
+        )}
         {!collapsed && (
           <p className="px-2 py-1 text-[11px] leading-relaxed text-muted-foreground">
             Proyek tersimpan di browser ini. Hasil AI dibuat oleh Lovable AI.

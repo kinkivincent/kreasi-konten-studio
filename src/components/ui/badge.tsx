@@ -17,6 +17,8 @@ const badgeVariants = cva(
         demo: "demo-tape border-transparent font-mono tracking-widest uppercase",
         signal: "border-signal/40 bg-signal/10 text-signal",
         success: "border-success/40 bg-success/10 text-success",
+        oren: "border-oren/40 bg-oren/15 text-oren",
+        mukbang: "border-mukbang/40 bg-mukbang/15 text-mukbang",
       },
     },
     defaultVariants: {

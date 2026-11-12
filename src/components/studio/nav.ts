@@ -1,6 +1,7 @@
 import {
   Clapperboard,
   Film,
+  History,
   ImageIcon,
   LayoutDashboard,
   Lightbulb,
@@ -13,6 +14,7 @@ import {
 
 export type NavPath =
   | "/"
+  | "/riwayat"
   | "/ide"
   | "/naskah"
   | "/adegan"
@@ -25,17 +27,18 @@ export type NavPath =
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
 export const productionNav: NavItem[] = [
-  { title: "Ide Konten Viral", url: "/ide", icon: Lightbulb, step: 1 },
+  { title: "AI Story Director", url: "/ide", icon: Lightbulb, step: 1 },
   { title: "Naskah Shorts", url: "/naskah", icon: ScrollText, step: 2 },
   { title: "Breakdown Adegan", url: "/adegan", icon: Clapperboard, step: 3 },
   { title: "Prompt Gambar", url: "/prompt-gambar", icon: ImageIcon, step: 4 },
   { title: "Prompt Video", url: "/prompt-video", icon: Film, step: 5 },
+  { title: "Voice-over Indonesia", url: "/voice-over", icon: Mic, step: 6 },
+  { title: "SEO YouTube", url: "/seo", icon: TrendingUp, step: 7 },
 ];
 
 export const publishNav: NavItem[] = [
-  { title: "Voice-over Indonesia", url: "/voice-over", icon: Mic },
   { title: "Thumbnail Creator", url: "/thumbnail", icon: MonitorPlay },
-  { title: "SEO YouTube", url: "/seo", icon: TrendingUp },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };
+export const historyNav: NavItem = { title: "Riwayat Proyek", url: "/riwayat", icon: History };

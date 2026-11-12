@@ -1,6 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { runAiTask } from "./ai-tasks.server";
 import {
+  AUTO_THEME,
+  ensureOrenInPrompt,
+  NICHES,
+  nicheContext,
+  suggestSceneCount,
+  usesOren,
+} from "./niches";
+import {
   ideasInput,
   imagePromptsInput,
   scenesInput,
@@ -12,6 +20,7 @@ import {
   type AiResult,
   type Idea,
   type ImagePrompt,
+  type NicheRef,
   type Scene,
   type Script,
   type Seo,
@@ -20,136 +29,240 @@ import {
   type VoiceOver,
 } from "./studio-types";
 
-const scenesBlock = (
-  scenes: {
-    number: number;
-    visual: string;
-    narration: string;
-    mood: string;
-    shotType: string;
-    durationSec: number;
-  }[],
-) =>
+type SceneIn = {
+  number: number;
+  visual: string;
+  narration: string;
+  mood: string;
+  shotType: string;
+  durationSec: number;
+  action: string;
+  expression: string;
+  location: string;
+};
+
+const scenesBlock = (scenes: SceneIn[]) =>
   scenes
-    .map(
-      (s) =>
-        `Adegan ${s.number} (${s.durationSec} dtk, ${s.shotType}, mood: ${s.mood})\nVisual: ${s.visual}\nNarasi: ${s.narration}`,
+    .map((s) =>
+      [
+        `Adegan ${s.number} (${s.durationSec} dtk, ${s.shotType}, mood: ${s.mood})`,
+        `Visual: ${s.visual}`,
+        s.action && `Aksi/gerakan: ${s.action}`,
+        s.expression && `Ekspresi: ${s.expression}`,
+        s.location && `Lokasi & suasana: ${s.location}`,
+        `Narasi: ${s.narration}`,
+      ]
+        .filter(Boolean)
+        .join("\n"),
     )
     .join("\n\n");
 
+/** Niche header prepended to every prompt; empty for free-topic projects. */
+const withNiche = (niche: NicheRef, body: string) => {
+  const ctx = nicheContext(niche.key, niche.includeOren);
+  return ctx ? `${ctx}\n\n${body}` : body;
+};
+
 export const generateIdeas = createServerFn({ method: "POST" })
   .inputValidator(ideasInput)
-  .handler(async ({ data }): Promise<AiResult<{ ideas: Idea[] }>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<{ ideas: Idea[] }>> => {
+    const info = NICHES[data.niche.key];
+    const themeLine =
+      data.niche.key === "lainnya"
+        ? `Niche/topik: ${data.topic}`
+        : !data.theme || data.theme === AUTO_THEME
+          ? `Tema: variasikan otomatis antar ide, pilih dari: ${info.themes.join(", ")}. Jangan semua ide bertema sama.${data.topic ? `\nFokus tambahan: ${data.topic}` : ""}`
+          : `Tema: ${data.theme}${data.topic ? `\nFokus tambahan: ${data.topic}` : ""}`;
+    const modeLine =
+      data.storyMode === "bersambung"
+        ? `Mode: CERITA BERSAMBUNG. Ide-ide membentuk episode berurutan yang saling berhubungan (episode 1 → 2 → 3 …), tiap episode punya konflik & ending sendiri tapi melanjutkan episode sebelumnya.${data.history.length ? ` Lanjutkan dari cerita terakhir di riwayat (yang paling atas).` : ""} Sebut nomor episode di judul.`
+        : "Mode: CERITA MANDIRI. Setiap ide berdiri sendiri, bisa ditonton tanpa episode lain.";
+    const history = data.history.length
+      ? `\n\nRIWAYAT CERITA DI NICHE INI (terbaru di atas) — JANGAN mengulang. Bukan cuma ganti judul: variasikan konflik, lokasi, aktivitas, alur, dan ending:\n${data.history
+          .map((h, i) => `${i + 1}. ${h.title} — ${h.premise}`)
+          .join("\n")}`
+      : "";
+    const res = await runAiTask<{ ideas: Idea[] }>(
       "ideas",
-      `Buat ${data.count} ide konten viral untuk ${data.platform}.
-Niche/topik: ${data.niche}
-Target penonton: ${data.audience || "umum Indonesia, 18–34 tahun"}
-Gaya/tone: ${data.tone || "bebas"}
-Untuk tiap ide: judul singkat, hook pembuka (kalimat pertama yang diucapkan), angle unik, format (mis. listicle, storytelling, mitos vs fakta, POV), emosi target, viralScore 1–100 yang jujur, dan alasan singkat kenapa berpotensi viral.`,
-    ),
-  );
+      withNiche(
+        data.niche,
+        `Kamu adalah AI Story Director. Buat tepat ${data.count} ide video untuk ${data.format}, durasi sekitar ${data.durationSec} detik.
+${themeLine}
+${modeLine}
+Target penonton: ${data.audience || "umum Indonesia, semua umur"}
+Gaya/tone: ${data.tone || "bebas sesuai tema"}
+
+Untuk tiap ide isi: title (judul menarik), theme (tema yang dipakai), premise (premis cerita 1–2 kalimat), hook (kalimat/visual pembuka 1–3 detik), conflict (konflik atau daya tarik utama), beginning (alur awal), middle (alur tengah), end (ending yang memuaskan), format (mis. storytelling, POV, challenge, ASMR), targetEmotion, viralScore 1–100 yang jujur, reason (potensi menarik penonton).
+Alur awal-tengah-akhir harus muat dalam ±${data.durationSec} detik.${history}`,
+      ),
+    );
+    if (!res.ok) return res;
+    // `angle` is what older screens read; it carries the premise.
+    return {
+      ok: true,
+      data: { ideas: res.data.ideas.map((i) => ({ ...i, angle: i.premise ?? "" })) },
+    };
+  });
 
 export const generateScript = createServerFn({ method: "POST" })
   .inputValidator(scriptInput)
-  .handler(async ({ data }): Promise<AiResult<Script>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<Script>> => {
+    const i = data.idea;
+    const arc = [
+      i.premise && `Premis: ${i.premise}`,
+      i.conflict && `Konflik: ${i.conflict}`,
+      i.beginning && `Awal: ${i.beginning}`,
+      i.middle && `Tengah: ${i.middle}`,
+      i.end && `Akhir: ${i.end}`,
+    ]
+      .filter(Boolean)
+      .join("\n");
+    const segs = Math.min(12, Math.max(3, Math.round(data.durationSec / 12)));
+    return runAiTask(
       "script",
-      `Tulis naskah YouTube Shorts berdurasi sekitar ${data.durationSec} detik (±2,5 kata per detik).
-Ide: ${data.idea.title}
-Hook awal: ${data.idea.hook}
-Angle: ${data.idea.angle}
+      withNiche(
+        data.niche,
+        `Tulis naskah lengkap untuk ${data.format || "YouTube Shorts 9:16"} berdurasi sekitar ${data.durationSec} detik (±2,5 kata per detik untuk narasi; boleh ada momen tanpa narasi).
+Ide: ${i.title}
+Hook awal: ${i.hook}
+Angle: ${i.angle}
+${arc}
 Gaya penyampaian: ${data.style || "storytelling cepat dan padat"}
 Catatan tambahan: ${data.notes || "-"}
-Struktur: hook (≤3 detik), 3–6 segmen isi dengan label (mis. Setup, Konflik, Twist, Payoff) dan timing (mis. "0:03–0:12"), lalu CTA singkat. Tiap segmen beri catatan visual singkat.`,
-    ),
-  );
+Struktur: hook (≤3 detik), sekitar ${segs} segmen isi dengan label (mis. Setup, Konflik, Twist, Payoff) dan timing (mis. "0:03–0:12") yang menutupi seluruh ${data.durationSec} detik, lalu CTA singkat. Semua peristiwa penting dari awal sampai ending harus ada. Tiap segmen beri catatan visual singkat.`,
+      ),
+    );
+  });
 
 export const generateScenes = createServerFn({ method: "POST" })
   .inputValidator(scenesInput)
-  .handler(async ({ data }): Promise<AiResult<{ scenes: Scene[] }>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<{ scenes: Scene[] }>> => {
+    const countLine =
+      data.sceneCount > 0
+        ? `Pecah menjadi tepat ${data.sceneCount} adegan.`
+        : `Pecah menjadi sebanyak adegan yang diperlukan (perkiraan ${suggestSceneCount(data.targetDurationSec)} adegan, tiap adegan 3–8 detik). Jangan dibatasi 10 detik total.`;
+    return runAiTask(
       "scenes",
-      `Pecah naskah berikut menjadi tepat ${data.sceneCount} adegan video vertikal untuk "${data.title}".
+      withNiche(
+        data.niche,
+        `Buat breakdown adegan video untuk "${data.title}". Target durasi total: ${data.targetDurationSec} detik — jumlah durationSec semua adegan harus mendekati angka ini.
+${countLine}
+Seluruh peristiwa penting dari awal sampai akhir naskah harus masuk, berurutan, tanpa ada bagian cerita yang hilang.
 Gaya visual: ${data.visualStyle || "sinematik realistis"}
 Naskah:
 ${data.scriptText}
 
-Untuk tiap adegan: nomor urut mulai 1, durasi (detik), jenis shot (mis. close-up, wide, POV, drone), deskripsi visual yang konkret dan bisa digambar, potongan narasi yang diucapkan di adegan itu (ambil dari naskah), mood, dan transisi ke adegan berikutnya.`,
-    ),
-  );
+Untuk tiap adegan: number (mulai 1), durationSec, shotType (close-up, wide, POV, dsb), visual (deskripsi visual konkret yang bisa digambar), action (aksi & gerakan karakter/objek), expression (ekspresi karakter; untuk makanan tulis reaksi/kesan), location (lokasi & suasana), narration (potongan narasi/voice-over di adegan itu dari naskah; kosongkan "" bila tanpa narasi), mood, transition ke adegan berikutnya.`,
+      ),
+    );
+  });
 
 export const generateImagePrompts = createServerFn({ method: "POST" })
   .inputValidator(imagePromptsInput)
-  .handler(async ({ data }): Promise<AiResult<{ prompts: ImagePrompt[] }>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<{ prompts: ImagePrompt[] }>> => {
+    const oren = usesOren(data.niche.key, data.niche.includeOren);
+    const res = await runAiTask<{ prompts: ImagePrompt[] }>(
       "imagePrompts",
-      `Buat satu prompt gambar AI per adegan untuk video "${data.title}".
+      withNiche(
+        data.niche,
+        `Buat satu prompt gambar AI per adegan (total ${data.scenes.length}) untuk video "${data.title}".
 Tulis "prompt" dan "negativePrompt" dalam BAHASA INGGRIS (optimal untuk Midjourney, Flux, Imagen, dsb). "styleNotes" dalam Bahasa Indonesia (penjelasan singkat).
 Gaya visual konsisten: ${data.style || "cinematic photorealistic"}
 Rasio aspek: ${data.aspectRatio} (sebutkan di prompt sebagai komposisi, tanpa parameter --ar)
-Karakter/subjek konsisten: ${data.character || "tidak ada karakter tetap"}
-Prompt harus detail: subjek, aksi, lingkungan, pencahayaan, lensa/kamera, palet warna, mood. Hindari teks di dalam gambar.
+${oren ? "Setiap prompt WAJIB memuat deskripsi identitas Oren secara lengkap dan sama persis, lalu pose/ekspresi/aksi/lokasi adegan itu." : `Karakter/subjek konsisten: ${data.character || "tidak ada karakter tetap"}`}
+Prompt harus detail: subjek, aksi, ekspresi, lingkungan, pencahayaan, lensa/kamera, palet warna, mood. Hindari teks di dalam gambar.
 
 Adegan:
 ${scenesBlock(data.scenes)}`,
-    ),
-  );
+      ),
+    );
+    if (!res.ok || !oren) return res;
+    return {
+      ok: true,
+      data: { prompts: res.data.prompts.map((p) => ({ ...p, prompt: ensureOrenInPrompt(p.prompt) })) },
+    };
+  });
 
 export const generateVideoPrompts = createServerFn({ method: "POST" })
   .inputValidator(videoPromptsInput)
-  .handler(async ({ data }): Promise<AiResult<{ prompts: VideoPrompt[] }>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<{ prompts: VideoPrompt[] }>> => {
+    const oren = usesOren(data.niche.key, data.niche.includeOren);
+    const res = await runAiTask<{ prompts: VideoPrompt[] }>(
       "videoPrompts",
-      `Buat satu prompt motion/video AI per adegan untuk video "${data.title}", dioptimalkan untuk ${data.targetTool || "generator video AI umum (image-to-video)"}.
-Tulis "prompt" dalam BAHASA INGGRIS: jelaskan gerakan subjek, gerakan kamera, kecepatan, atmosfer, dan perubahan cahaya—singkat tapi spesifik, 1 shot per prompt. "cameraMovement" dan "subjectMotion" dalam Bahasa Indonesia singkat. durationSec 3–10.
+      withNiche(
+        data.niche,
+        `Buat satu prompt motion/video AI per adegan (total ${data.scenes.length}) untuk video "${data.title}", dioptimalkan untuk ${data.targetTool || "generator video AI umum (image-to-video)"}.
+Tulis "prompt" dalam BAHASA INGGRIS: jelaskan gerakan subjek, ekspresi, gerakan kamera, kecepatan, atmosfer, dan perubahan cahaya—singkat tapi spesifik, 1 shot per prompt.${oren ? " Sebut identitas Oren lengkap di tiap prompt agar karakter tidak berubah." : ""} "cameraMovement" dan "subjectMotion" dalam Bahasa Indonesia singkat. durationSec ikuti durasi adegan (3–10).
 
 Adegan:
 ${scenesBlock(data.scenes)}
 
 Prompt gambar awal (frame pertama) bila ada:
 ${data.imagePrompts.map((p) => `Adegan ${p.sceneNumber}: ${p.prompt}`).join("\n") || "-"}`,
-    ),
-  );
+      ),
+    );
+    if (!res.ok || !oren) return res;
+    return {
+      ok: true,
+      data: { prompts: res.data.prompts.map((p) => ({ ...p, prompt: ensureOrenInPrompt(p.prompt) })) },
+    };
+  });
 
 export const generateVoiceOver = createServerFn({ method: "POST" })
   .inputValidator(voiceOverInput)
   .handler(async ({ data }): Promise<AiResult<VoiceOver>> =>
     runAiTask(
       "voiceOver",
-      `Ubah naskah berikut menjadi skrip voice-over Bahasa Indonesia yang siap dibacakan untuk "${data.title}".
+      withNiche(
+        data.niche,
+        `Ubah naskah berikut menjadi skrip voice-over Bahasa Indonesia yang natural dan siap dibacakan untuk "${data.title}".
 Karakter suara: ${data.voiceCharacter || "narator pria/wanita hangat, usia 25–35"}
 Tone: ${data.tone || "antusias tapi natural"}
-Tulis kalimat pendek dan mudah diucapkan, tulis angka dengan huruf bila perlu, beri arahan intonasi tiap baris (mis. "pelan, berbisik", "naik, penekanan pada kata X"), dan jeda setelah baris (detik). Kaitkan ke nomor adegan bila ada (0 bila tidak).
+Tulis kalimat pendek dan mudah diucapkan, tulis angka dengan huruf bila perlu, beri arahan intonasi tiap baris (mis. "pelan, berbisik", "naik, penekanan pada kata X"), dan jeda setelah baris (detik). Kaitkan ke nomor adegan bila ada (0 bila tidak). Adegan tanpa narasi boleh dilewati.
 
 Naskah:
 ${data.scriptText}
 
 Narasi per adegan:
-${data.scenes.map((s) => `Adegan ${s.number}: ${s.narration}`).join("\n") || "-"}`,
+${data.scenes.map((s) => `Adegan ${s.number}: ${s.narration || "(tanpa narasi)"}`).join("\n") || "-"}`,
+      ),
     ),
   );
 
 export const generateThumbnails = createServerFn({ method: "POST" })
   .inputValidator(thumbnailInput)
-  .handler(async ({ data }): Promise<AiResult<{ concepts: ThumbnailConcept[] }>> =>
-    runAiTask(
+  .handler(async ({ data }): Promise<AiResult<{ concepts: ThumbnailConcept[] }>> => {
+    const oren = usesOren(data.niche.key, data.niche.includeOren);
+    const res = await runAiTask<{ concepts: ThumbnailConcept[] }>(
       "thumbnail",
-      `Buat 4 konsep thumbnail YouTube yang membuat orang ingin klik untuk video "${data.title}".
+      withNiche(
+        data.niche,
+        `Buat 4 konsep thumbnail YouTube yang membuat orang ingin klik untuk video "${data.title}".
 Ringkasan isi: ${data.summary || "-"}
 Gaya: ${data.style || "kontras tinggi, ekspresif, sinematik"}
 Tiap konsep: headline teks overlay (maks 4 kata, Bahasa Indonesia, huruf kapital), subtext opsional (maks 4 kata, boleh kosong), komposisi (letak subjek/teks), emosi, palet 3 warna dalam hex (#RRGGBB), dan imagePrompt BAHASA INGGRIS untuk membuat gambar latarnya tanpa teks.`,
-    ),
-  );
+      ),
+    );
+    if (!res.ok || !oren) return res;
+    return {
+      ok: true,
+      data: {
+        concepts: res.data.concepts.map((c) => ({ ...c, imagePrompt: ensureOrenInPrompt(c.imagePrompt) })),
+      },
+    };
+  });
 
 export const generateSeo = createServerFn({ method: "POST" })
   .inputValidator(seoInput)
   .handler(async ({ data }): Promise<AiResult<Seo>> =>
     runAiTask(
       "seo",
-      `Buat paket SEO YouTube (Bahasa Indonesia) untuk video "${data.title}".
+      withNiche(
+        data.niche,
+        `Buat paket SEO YouTube (Bahasa Indonesia) untuk video "${data.title}".
 Ringkasan isi: ${data.summary || "-"}
 Kata kunci utama: ${data.keyword || "tentukan sendiri dari judul"}
 Berikan: 5 alternatif judul (≤70 karakter, kata kunci di depan), deskripsi 120–200 kata dengan kata kunci natural dan ajakan subscribe, 15–25 tag, 3–6 hashtag (diawali #, termasuk #shorts bila relevan), dan komentar tersemat yang memancing interaksi.`,
+      ),
     ),
   );

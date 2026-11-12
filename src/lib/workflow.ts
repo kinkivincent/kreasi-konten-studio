@@ -1,15 +1,40 @@
 import type { Project } from "./studio-types";
+import {
+  DEFAULT_DURATION_SEC,
+  DEFAULT_VIDEO_FORMAT,
+  NICHE_KEYS,
+  type NicheKey,
+} from "./niches";
 
-export type WorkflowStepKey = "ide" | "naskah" | "adegan" | "promptGambar" | "promptVideo";
+export type WorkflowStepKey =
+  | "ide"
+  | "naskah"
+  | "adegan"
+  | "promptGambar"
+  | "promptVideo"
+  | "voiceOver"
+  | "seo";
+
+export type WorkflowPath =
+  | "/ide"
+  | "/naskah"
+  | "/adegan"
+  | "/prompt-gambar"
+  | "/prompt-video"
+  | "/voice-over"
+  | "/seo";
 
 export type WorkflowStep = {
   key: WorkflowStepKey;
   label: string;
-  path: "/ide" | "/naskah" | "/adegan" | "/prompt-gambar" | "/prompt-video";
+  path: WorkflowPath;
   done: boolean;
 };
 
-/** Core production chain, in the order the user works: Idea → Script → Scenes → Image → Video. */
+/**
+ * Production chain, in the order the user works:
+ * Idea → Script → Scenes → Image → Video → Voice-over → SEO.
+ */
 export function getWorkflow(project: Project | null): WorkflowStep[] {
   const p = project;
   return [
@@ -28,6 +53,8 @@ export function getWorkflow(project: Project | null): WorkflowStep[] {
       path: "/prompt-video",
       done: (p?.videoPrompts.length ?? 0) > 0,
     },
+    { key: "voiceOver", label: "Voice-over", path: "/voice-over", done: !!p?.voiceOver },
+    { key: "seo", label: "SEO", path: "/seo", done: !!p?.seo },
   ];
 }
 
@@ -41,11 +68,29 @@ export function getProgressPercent(project: Project | null): number {
   return Math.round((steps.filter((s) => s.done).length / steps.length) * 100);
 }
 
-export function emptyProject(id: string, name: string, niche: string, now: number): Project {
+export type ProjectSetup = {
+  nicheKey?: NicheKey;
+  includeOren?: boolean;
+  targetDurationSec?: number;
+  videoFormat?: string;
+};
+
+export function emptyProject(
+  id: string,
+  name: string,
+  niche: string,
+  now: number,
+  setup: ProjectSetup = {},
+): Project {
+  const nicheKey = setup.nicheKey ?? "lainnya";
   return {
     id,
     name,
     niche,
+    nicheKey,
+    includeOren: nicheKey === "mukbang" && !!setup.includeOren,
+    targetDurationSec: setup.targetDurationSec ?? DEFAULT_DURATION_SEC,
+    videoFormat: setup.videoFormat ?? DEFAULT_VIDEO_FORMAT,
     isDemo: false,
     createdAt: now,
     updatedAt: now,
@@ -58,5 +103,23 @@ export function emptyProject(id: string, name: string, niche: string, now: numbe
     voiceOver: null,
     thumbnails: [],
     seo: null,
+  };
+}
+
+/** Upgrades a project saved by an older version (no niche fields) without losing content. */
+export function normalizeProject(raw: Partial<Project> & { id: string }): Project {
+  const base = emptyProject(raw.id, raw.name ?? "Proyek tanpa judul", raw.niche ?? "", 0);
+  const nicheKey = NICHE_KEYS.includes(raw.nicheKey as NicheKey)
+    ? (raw.nicheKey as NicheKey)
+    : "lainnya";
+  return {
+    ...base,
+    ...raw,
+    nicheKey,
+    includeOren: nicheKey === "mukbang" && !!raw.includeOren,
+    targetDurationSec: raw.targetDurationSec ?? DEFAULT_DURATION_SEC,
+    videoFormat: raw.videoFormat ?? DEFAULT_VIDEO_FORMAT,
+    createdAt: raw.createdAt ?? 0,
+    updatedAt: raw.updatedAt ?? raw.createdAt ?? 0,
   };
 }

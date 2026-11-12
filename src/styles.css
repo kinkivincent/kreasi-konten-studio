@@ -48,6 +48,8 @@
   --color-demo: var(--demo);
   --color-demo-foreground: var(--demo-foreground);
   --color-success: var(--success);
+  --color-oren: var(--oren);
+  --color-mukbang: var(--mukbang);
   --color-surface: var(--surface);
   --color-border: var(--border);
   --color-input: var(--input);
@@ -93,6 +95,8 @@
   --demo: oklch(0.87 0.16 98);
   --demo-foreground: oklch(0.2 0.03 90);
   --success: oklch(0.75 0.15 150);
+  --oren: oklch(0.78 0.16 58);
+  --mukbang: oklch(0.68 0.2 25);
   --border: oklch(0.27 0.012 60);
   --input: oklch(0.29 0.012 60);
   --ring: oklch(0.79 0.155 64);
