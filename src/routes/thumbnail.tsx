@@ -28,7 +28,7 @@ import { useAiAction } from "@/hooks/use-ai-action";
 import { generateThumbnails } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
 import { slugify } from "@/lib/export";
-import { thumbnailInput, type ThumbnailConcept } from "@/lib/studio-types";
+import { nicheOf, thumbnailInput, type ThumbnailConcept } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/thumbnail")({
@@ -93,7 +93,7 @@ function ThumbWorkspace() {
   if (!active) return null;
 
   const generate = async () => {
-    const res = await run({ title, summary, style });
+    const res = await run({ niche: nicheOf(active), title, summary, style });
     if (res) {
       updateActive({ thumbnails: res.concepts });
       setSelected(0);

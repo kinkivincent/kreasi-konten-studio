@@ -18,7 +18,12 @@ export type Idea = {
   conflict?: string;
   beginning?: string;
   middle?: string;
+  climax?: string;
   end?: string;
+  /** How the opening conflict is resolved. */
+  resolution?: string;
+  /** Characters/objects/places that must stay the same. */
+  continuityNotes?: string;
 };
 
 export type ScriptSegment = { label: string; timing: string; text: string; visualNote: string };
@@ -43,7 +48,12 @@ export type Scene = {
   expression?: string;
   /** Location & atmosphere. */
   location?: string;
+  /** State at the end of the scene (positions, objects, food) the next scene starts from. */
+  continuity?: string;
 };
+
+/** Result of the AI consistency check run before results are shown. */
+export type ConsistencyReview = { checked: boolean; fixes: string[] };
 
 export type ImagePrompt = {
   sceneNumber: number;
@@ -111,6 +121,8 @@ export type Project = {
   voiceOver: VoiceOver | null;
   thumbnails: ThumbnailConcept[];
   seo: Seo | null;
+  ideasReview?: ConsistencyReview;
+  scenesReview?: ConsistencyReview;
 };
 
 /* ---------- Input schemas (validated on the server) ---------- */
@@ -148,7 +160,10 @@ const ideaRef = z.object({
   conflict: text(1000),
   beginning: text(1000),
   middle: text(1000),
+  climax: text(1000),
   end: text(1000),
+  resolution: text(1000),
+  continuityNotes: text(1000),
 });
 
 export const scriptInput = z.object({
@@ -170,6 +185,7 @@ const sceneRef = z.object({
   action: text(800),
   expression: text(300),
   location: text(500),
+  continuity: text(500),
 });
 export const MAX_SCENES = 40;
 
@@ -264,6 +280,7 @@ export const sceneForAi = (s: Scene) => ({
   action: s.action ?? "",
   expression: s.expression ?? "",
   location: s.location ?? "",
+  continuity: s.continuity ?? "",
 });
 
 export const ideaForAi = (i: Idea) => ({
@@ -274,5 +291,8 @@ export const ideaForAi = (i: Idea) => ({
   conflict: i.conflict ?? "",
   beginning: i.beginning ?? "",
   middle: i.middle ?? "",
+  climax: i.climax ?? "",
   end: i.end ?? "",
+  resolution: i.resolution ?? "",
+  continuityNotes: i.continuityNotes ?? "",
 });

@@ -1,14 +1,15 @@
-import { useState } from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, Download, FolderPlus, Trash2 } from "lucide-react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { ArrowRight, Check, Download, FolderPlus, History, Minus, Plus, Trash2 } from "lucide-react";
 import heroImg from "@/assets/studio-hero.jpg";
+import orenImg from "@/assets/niche-oren.jpg";
+import mukbangImg from "@/assets/niche-mukbang.jpg";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
-import { Field, Panel } from "@/components/studio/workspace";
-import { productionNav, publishNav } from "@/components/studio/nav";
+import { NewProjectForm, NicheBadge, Panel } from "@/components/studio/workspace";
+import { historyNav, productionNav, publishNav } from "@/components/studio/nav";
 import { useStudio } from "@/lib/studio-store";
+import { NICHES, getNicheHistory, storiesToday } from "@/lib/niches";
 import { getNextStep, getProgressPercent, getWorkflow } from "@/lib/workflow";
 import { downloadText, projectToMarkdown, slugify } from "@/lib/export";
 import { cn } from "@/lib/utils";
@@ -20,13 +21,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Kelola proyek video pendek dari ide, naskah, adegan, hingga prompt gambar dan video dengan AI.",
+          "Produksi video pendek Oren Shorts dan Mukbang Studio: dari ide cerita sampai prompt, voice-over, dan SEO dengan AI.",
       },
       { property: "og:title", content: "Dashboard — Studio Konten AI" },
       {
         property: "og:description",
         content:
-          "Alur produksi konten Shorts berbahasa Indonesia: Ide → Naskah → Adegan → Prompt Gambar → Prompt Video.",
+          "Studio Oren Shorts & Mukbang Studio: ide cerita, naskah, adegan, prompt gambar & video, voice-over, dan SEO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -36,21 +37,19 @@ export const Route = createFileRoute("/")({
 });
 
 const TOOL_DESCRIPTIONS: Record<string, string> = {
-  "/ide": "Temukan ide berpotensi viral sesuai niche & audiens.",
+  "/ide": "Ide cerita per niche: premis, konflik, alur, ending.",
   "/naskah": "Naskah Shorts dengan hook, segmen bertiming, dan CTA.",
   "/adegan": "Pecah naskah jadi adegan visual siap produksi.",
   "/prompt-gambar": "Prompt gambar konsisten per adegan.",
   "/prompt-video": "Prompt gerak kamera & subjek untuk image-to-video.",
   "/voice-over": "Skrip VO Bahasa Indonesia dengan arahan intonasi.",
   "/thumbnail": "Konsep thumbnail + editor teks overlay & unduh PNG.",
+  "/riwayat": "Semua proyek, dipisah per niche.",
   "/seo": "Judul, deskripsi, tag, dan hashtag YouTube.",
 };
 
 function Dashboard() {
-  const { hydrated, projects, active, setActive, createProject, loadDemo, deleteProject } =
-    useStudio();
-  const [name, setName] = useState("");
-  const [niche, setNiche] = useState("");
+  const { hydrated, projects, active, setActive, loadDemo, deleteProject } = useStudio();
   const steps = getWorkflow(active);
   const next = getNextStep(active);
   const progress = getProgressPercent(active);
@@ -73,11 +72,11 @@ function Dashboard() {
             Studio Konten AI
           </p>
           <h1 className="mt-2 font-display text-5xl leading-[0.9] tracking-wide md:text-7xl">
-            Dari ide ke video, <span className="text-gradient-ember">satu alur.</span>
+            Oren & Mukbang, <span className="text-gradient-ember">satu studio.</span>
           </h1>
           <p className="mt-4 max-w-lg text-sm text-muted-foreground md:text-base">
-            Produksi YouTube Shorts berbahasa Indonesia: temukan ide viral, tulis naskah, pecah
-            adegan, lalu siapkan prompt gambar dan video — semuanya dibuat oleh Lovable AI.
+            Produksi YouTube Shorts berbahasa Indonesia: ide cerita, naskah, adegan, prompt gambar
+            & video, voice-over, sampai SEO — semuanya dibuat oleh Lovable AI.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {active && next ? (
@@ -102,17 +101,53 @@ function Dashboard() {
         </div>
       </section>
 
+      {/* Niche studios */}
+      <section aria-label="Pilih studio" className="grid gap-4 lg:grid-cols-[1fr_1fr_0.8fr]">
+        <NicheStudioCard nicheKey="oren" image={orenImg} />
+        <NicheStudioCard nicheKey="mukbang" image={mukbangImg} />
+        <Link
+          to="/riwayat"
+          className="film-panel group flex flex-col justify-between p-5 transition-colors hover:border-primary/50"
+        >
+          <div>
+            <History className="mb-3 size-6 text-primary" />
+            <h2 className="font-display text-3xl tracking-wide">Riwayat Proyek</h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Buka dan lanjutkan proyek sebelumnya, dipisah per niche.
+            </p>
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+            {(["oren", "mukbang", "lainnya"] as const).map((k) => (
+              <div key={k} className="rounded-lg border border-border bg-surface p-2">
+                <p className="font-display text-2xl leading-none">
+                  {hydrated ? getNicheHistory(projects, k).length : "–"}
+                </p>
+                <p className="mt-1 text-[10px] uppercase tracking-wider text-muted-foreground">
+                  {NICHES[k].label}
+                </p>
+              </div>
+            ))}
+          </div>
+          <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-primary">
+            Lihat riwayat <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </span>
+        </Link>
+      </section>
+
       {/* Workflow pipeline */}
       <Panel
         title={active ? `Alur produksi · ${active.name}` : "Alur produksi"}
         aside={
           active && (
-            <span className="font-mono text-xs text-muted-foreground">{progress}% selesai</span>
+            <span className="flex items-center gap-2">
+              <NicheBadge project={active} />
+              <span className="font-mono text-xs text-muted-foreground">{progress}% selesai</span>
+            </span>
           )
         }
       >
         {active && <Progress value={progress} className="mb-5 h-1.5" />}
-        <ol className="grid gap-3 sm:grid-cols-5">
+        <ol className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
           {steps.map((s, i) => (
             <li key={s.key}>
               <Link
@@ -155,7 +190,7 @@ function Dashboard() {
         )}
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_360px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_420px]">
         {/* Projects */}
         <Panel
           title="Proyek kamu"
@@ -171,7 +206,7 @@ function Dashboard() {
             </p>
           ) : (
             <ul className="divide-y divide-border">
-              {projects.map((p) => (
+              {projects.slice(0, 6).map((p) => (
                 <li key={p.id} className="flex flex-wrap items-center gap-3 py-3">
                   <button onClick={() => setActive(p.id)} className="min-w-0 flex-1 text-left">
                     <span className="flex items-center gap-2">
@@ -184,10 +219,12 @@ function Dashboard() {
                         {p.name}
                       </span>
                       {p.isDemo && <Badge variant="demo">Demo</Badge>}
+                      <NicheBadge project={p} />
                       {p.id === active?.id && <Badge variant="outline">Aktif</Badge>}
                     </span>
                     <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {p.niche || "Tanpa niche"} · {getProgressPercent(p)}% alur selesai
+                      {p.selectedIdea?.title ?? "Belum ada ide terpilih"} · {getProgressPercent(p)}%
+                      alur selesai
                     </span>
                   </button>
                   <Button
@@ -212,36 +249,17 @@ function Dashboard() {
               ))}
             </ul>
           )}
+          {projects.length > 6 && (
+            <Button asChild variant="link" className="mt-2 h-auto px-0">
+              <Link to="/riwayat">
+                Lihat semua {projects.length} proyek <ArrowRight />
+              </Link>
+            </Button>
+          )}
         </Panel>
 
         <Panel title="Proyek baru">
-          <div className="space-y-4">
-            <Field label="Nama proyek">
-              <Input
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="mis. Seri Misteri Nusantara"
-              />
-            </Field>
-            <Field label="Niche / topik">
-              <Input
-                value={niche}
-                onChange={(e) => setNiche(e.target.value)}
-                placeholder="mis. sejarah, kuliner, finansial"
-              />
-            </Field>
-            <Button
-              variant="hero"
-              className="w-full"
-              onClick={() => {
-                createProject(name, niche);
-                setName("");
-                setNiche("");
-              }}
-            >
-              <FolderPlus /> Buat & jadikan aktif
-            </Button>
-          </div>
+          <NewProjectForm />
         </Panel>
       </div>
 
@@ -249,7 +267,7 @@ function Dashboard() {
       <section>
         <h2 className="mb-4 font-display text-2xl tracking-wide">Semua alat</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {[...productionNav, ...publishNav].map((t) => (
+          {[...productionNav, ...publishNav, historyNav].map((t) => (
             <Link
               key={t.url}
               to={t.url}
@@ -277,5 +295,99 @@ function Stat({ label, value }: { label: string; value: string | number }) {
       <p className="font-display text-3xl leading-none">{value}</p>
       <p className="mt-1 text-[11px] uppercase tracking-wider text-muted-foreground">{label}</p>
     </div>
+  );
+}
+
+function NicheStudioCard({ nicheKey, image }: { nicheKey: "oren" | "mukbang"; image: string }) {
+  const { hydrated, projects, dailyTarget, setDailyTarget, createProject, setActive } = useStudio();
+  const navigate = useNavigate();
+  const info = NICHES[nicheKey];
+  const history = hydrated ? getNicheHistory(projects, nicheKey) : [];
+  const latest = history[0];
+  const target = dailyTarget[nicheKey];
+  const done = hydrated ? storiesToday(projects, nicheKey, Date.now()) : 0;
+  const setTarget = (n: number) =>
+    setDailyTarget({ ...dailyTarget, [nicheKey]: Math.min(20, Math.max(1, n)) });
+
+  const start = () => {
+    const date = new Date().toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+    createProject(`${info.label} · ${date} #${done + 1}`, "", { nicheKey });
+    navigate({ to: "/ide" });
+  };
+
+  return (
+    <article
+      className={cn(
+        "relative overflow-hidden rounded-2xl border",
+        nicheKey === "oren" ? "border-oren/40" : "border-mukbang/40",
+      )}
+    >
+      <img
+        src={image}
+        alt={nicheKey === "oren" ? "Oren, anak kucing oranye bersyal merah" : "Hidangan mukbang pedas"}
+        width={1280}
+        height={768}
+        loading="lazy"
+        className="absolute inset-0 h-full w-full object-cover opacity-70"
+      />
+      <div className="absolute inset-0 bg-gradient-to-r from-background via-background/85 to-background/20" />
+      <div className="relative flex h-full flex-col p-5">
+        <Badge variant={nicheKey} className="w-fit">
+          Niche
+        </Badge>
+        <h2 className="mt-2 font-display text-4xl leading-none tracking-wide">{info.label}</h2>
+        <p className="mt-1 max-w-[16rem] text-sm text-muted-foreground">{info.tagline}</p>
+
+        <div className="mt-4 max-w-[17rem] rounded-lg border border-border bg-background/70 p-3 backdrop-blur">
+          <div className="flex items-center justify-between text-xs">
+            <span className="uppercase tracking-wider text-muted-foreground">Produksi hari ini</span>
+            <span className="font-mono">
+              {done}/{target} cerita
+            </span>
+          </div>
+          <Progress value={Math.min(100, (done / target) * 100)} className="mt-2 h-1.5" />
+          <div className="mt-2 flex items-center gap-1 text-[11px] text-muted-foreground">
+            Target harian
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-6"
+              onClick={() => setTarget(target - 1)}
+              aria-label={`Kurangi target ${info.label}`}
+            >
+              <Minus className="size-3" />
+            </Button>
+            <span className="w-4 text-center font-mono text-foreground">{target}</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="size-6"
+              onClick={() => setTarget(target + 1)}
+              aria-label={`Tambah target ${info.label}`}
+            >
+              <Plus className="size-3" />
+            </Button>
+          </div>
+        </div>
+
+        <div className="mt-auto flex flex-wrap gap-2 pt-4">
+          <Button variant="hero" size="sm" onClick={start}>
+            <FolderPlus /> Cerita baru
+          </Button>
+          {latest && (
+            <Button
+              variant="glass"
+              size="sm"
+              onClick={() => {
+                setActive(latest.id);
+                navigate({ to: getNextStep(latest)?.path ?? "/ide" });
+              }}
+            >
+              Lanjutkan terakhir
+            </Button>
+          )}
+        </div>
+      </div>
+    </article>
   );
 }

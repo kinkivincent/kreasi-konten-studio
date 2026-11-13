@@ -12,6 +12,7 @@ import {
   GenerateButton,
   GeneratingSkeleton,
   NeedsPrevious,
+  NextStep,
   PageHeader,
   Panel,
   ProjectWorkspace,
@@ -20,7 +21,7 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateVoiceOver } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { scriptToText, voiceOverInput, type VoiceOverLine } from "@/lib/studio-types";
+import { nicheOf, scriptToText, voiceOverInput, type VoiceOverLine } from "@/lib/studio-types";
 
 export const Route = createFileRoute("/voice-over")({
   head: () => ({
@@ -44,7 +45,7 @@ export const Route = createFileRoute("/voice-over")({
     <>
       <PageHeader
         icon={Mic}
-        eyebrow="Pasca produksi"
+        eyebrow="Langkah 06 · Voice-over"
         title="Voice-over Indonesia"
         description="Skrip VO yang enak diucapkan, dengan arahan intonasi dan jeda. Bisa dicek dengan suara pratinjau bawaan browser."
       />
@@ -89,6 +90,7 @@ function VoiceWorkspace() {
 
   const generate = async () => {
     const res = await run({
+      niche: nicheOf(active),
       title,
       scriptText,
       voiceCharacter: voice,
@@ -240,6 +242,7 @@ function VoiceWorkspace() {
             </ol>
           </Panel>
         )}
+        <NextStep to="/seo" label="Buat SEO YouTube" ready={!!vo} />
       </div>
     </div>
   );

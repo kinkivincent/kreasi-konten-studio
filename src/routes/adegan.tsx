@@ -6,6 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CopyButton,
+  ConsistencyNote,
   DemoNotice,
   EmptyResult,
   Field,
@@ -22,6 +23,7 @@ import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScenes } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
 import { suggestSceneCount } from "@/lib/niches";
+import { sceneTimeline } from "@/lib/story-consistency";
 import { nicheOf, scenesInput, scriptToText, type Scene } from "@/lib/studio-types";
 
 export const Route = createFileRoute("/adegan")({
@@ -90,12 +92,14 @@ function SceneWorkspace() {
       targetDurationSec: active.targetDurationSec,
       visualStyle: style,
     });
-    if (res) updateActive({ scenes: res.scenes.map((s, i) => ({ ...s, number: i + 1 })) });
+    if (res) updateActive({ scenes: res.scenes, scenesReview: res.review });
   };
   const setScene = (i: number, patch: Partial<Scene>) =>
     updateActive((p) => ({ scenes: p.scenes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
 
   const total = active.scenes.reduce((a, s) => a + s.durationSec, 0);
+  const timeline = sceneTimeline(active.scenes);
+  const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.round((t % 60) * 10) / 10).padStart(2, "0")}`;
   const imageOf = (n: number) => active.imagePrompts.find((p) => p.sceneNumber === n);
   const videoOf = (n: number) => active.videoPrompts.find((p) => p.sceneNumber === n);
   const voOf = (n: number) => active.voiceOver?.lines.filter((l) => l.sceneNumber === n) ?? [];
@@ -107,6 +111,7 @@ function SceneWorkspace() {
         s.action && `Aksi: ${s.action}`,
         s.expression && `Ekspresi: ${s.expression}`,
         s.location && `Lokasi & suasana: ${s.location}`,
+        s.continuity && `Kondisi akhir: ${s.continuity}`,
         `Narasi: ${s.narration}`,
         `Mood: ${s.mood} · Transisi: ${s.transition}`,
         imageOf(s.number) && `Prompt gambar: ${imageOf(s.number)?.prompt}`,
@@ -181,6 +186,7 @@ function SceneWorkspace() {
           />
         ) : (
           <>
+            <ConsistencyNote review={active.scenesReview} />
             <Panel
               title="Timeline"
               aside={
@@ -233,6 +239,11 @@ function SceneWorkspace() {
                         />
                         <span className="text-xs text-muted-foreground">dtk</span>
                       </div>
+                      {timeline[i] && (
+                        <p className="mt-1 font-mono text-[10px] text-muted-foreground">
+                          {fmt(timeline[i].start)}–{fmt(timeline[i].end)}
+                        </p>
+                      )}
                     </div>
                     <div className="space-y-3">
                       <div className="flex flex-wrap gap-2">
@@ -270,6 +281,14 @@ function SceneWorkspace() {
                         <Textarea
                           value={s.location ?? ""}
                           onChange={(e) => setScene(i, { location: e.target.value })}
+                          rows={1}
+                          className="[field-sizing:content]"
+                        />
+                      </Field>
+                      <Field label="Kondisi akhir adegan (kontinuitas)">
+                        <Textarea
+                          value={s.continuity ?? ""}
+                          onChange={(e) => setScene(i, { continuity: e.target.value })}
                           rows={1}
                           className="[field-sizing:content]"
                         />

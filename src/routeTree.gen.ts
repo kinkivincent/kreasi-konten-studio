@@ -15,6 +15,7 @@ import { Route as IdeRouteImport } from './routes/ide'
 import { Route as NaskahRouteImport } from './routes/naskah'
 import { Route as PromptGambarRouteImport } from './routes/prompt-gambar'
 import { Route as PromptVideoRouteImport } from './routes/prompt-video'
+import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as SeoRouteImport } from './routes/seo'
 import { Route as ThumbnailRouteImport } from './routes/thumbnail'
 import { Route as VoiceOverRouteImport } from './routes/voice-over'
@@ -49,6 +50,11 @@ const PromptVideoRoute = PromptVideoRouteImport.update({
   path: '/prompt-video',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RiwayatRoute = RiwayatRouteImport.update({
+  id: '/riwayat',
+  path: '/riwayat',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SeoRoute = SeoRouteImport.update({
   id: '/seo',
   path: '/seo',
@@ -72,6 +78,7 @@ export interface FileRoutesByFullPath {
   '/naskah': typeof NaskahRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
   '/thumbnail': typeof ThumbnailRoute
   '/voice-over': typeof VoiceOverRoute
@@ -83,6 +90,7 @@ export interface FileRoutesByTo {
   '/naskah': typeof NaskahRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
   '/thumbnail': typeof ThumbnailRoute
   '/voice-over': typeof VoiceOverRoute
@@ -95,6 +103,7 @@ export interface FileRoutesById {
   '/naskah': typeof NaskahRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
   '/thumbnail': typeof ThumbnailRoute
   '/voice-over': typeof VoiceOverRoute
@@ -108,6 +117,7 @@ export interface FileRouteTypes {
     | '/naskah'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/riwayat'
     | '/seo'
     | '/thumbnail'
     | '/voice-over'
@@ -119,6 +129,7 @@ export interface FileRouteTypes {
     | '/naskah'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/riwayat'
     | '/seo'
     | '/thumbnail'
     | '/voice-over'
@@ -130,6 +141,7 @@ export interface FileRouteTypes {
     | '/naskah'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/riwayat'
     | '/seo'
     | '/thumbnail'
     | '/voice-over'
@@ -142,6 +154,7 @@ export interface RootRouteChildren {
   NaskahRoute: typeof NaskahRoute
   PromptGambarRoute: typeof PromptGambarRoute
   PromptVideoRoute: typeof PromptVideoRoute
+  RiwayatRoute: typeof RiwayatRoute
   SeoRoute: typeof SeoRoute
   ThumbnailRoute: typeof ThumbnailRoute
   VoiceOverRoute: typeof VoiceOverRoute
@@ -191,6 +204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/riwayat': {
+      id: '/riwayat'
+      path: '/riwayat'
+      fullPath: '/riwayat'
+      preLoaderRoute: typeof RiwayatRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/seo': {
       id: '/seo'
       path: '/seo'
@@ -222,6 +242,7 @@ const rootRouteChildren: RootRouteChildren = {
   NaskahRoute: NaskahRoute,
   PromptGambarRoute: PromptGambarRoute,
   PromptVideoRoute: PromptVideoRoute,
+  RiwayatRoute: RiwayatRoute,
   SeoRoute: SeoRoute,
   ThumbnailRoute: ThumbnailRoute,
   VoiceOverRoute: VoiceOverRoute,

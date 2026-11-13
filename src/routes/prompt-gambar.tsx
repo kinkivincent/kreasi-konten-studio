@@ -19,7 +19,8 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateImagePrompts } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { ASPECT_RATIOS, imagePromptsInput } from "@/lib/studio-types";
+import { aspectOf, NICHES, OREN_CHARACTER_EN, usesOren } from "@/lib/niches";
+import { ASPECT_RATIOS, imagePromptsInput, nicheOf, sceneForAi } from "@/lib/studio-types";
 
 export const Route = createFileRoute("/prompt-gambar")({
   head: () => ({
@@ -64,27 +65,26 @@ const STYLES = [
 
 function ImageWorkspace() {
   const { active, updateActive } = useStudio();
-  const [style, setStyle] = useState<(typeof STYLES)[number]>("Cinematic photorealistic");
-  const [ratio, setRatio] = useState<(typeof ASPECT_RATIOS)[number]>("9:16");
+  const [style, setStyle] = useState<(typeof STYLES)[number]>(
+    (active ? NICHES[active.nicheKey].defaultVisualStyle : "Cinematic photorealistic") as (typeof STYLES)[number],
+  );
+  const [ratio, setRatio] = useState<(typeof ASPECT_RATIOS)[number]>(
+    aspectOf(active?.videoFormat ?? ""),
+  );
   const [character, setCharacter] = useState("");
   const { run, loading } = useAiAction(generateImagePrompts, imagePromptsInput);
   if (!active) return null;
+  const oren = usesOren(active.nicheKey, active.includeOren);
   const title = active.script?.title ?? active.selectedIdea?.title ?? active.name;
 
   const generate = async () => {
     const res = await run({
+      niche: nicheOf(active),
       title,
       style,
       aspectRatio: ratio,
       character,
-      scenes: active.scenes.map(({ number, visual, narration, mood, shotType, durationSec }) => ({
-        number,
-        visual,
-        narration,
-        mood,
-        shotType,
-        durationSec,
-      })),
+      scenes: active.scenes.map(sceneForAi),
     });
     if (res) updateActive({ imagePrompts: res.prompts });
   };
@@ -126,16 +126,28 @@ function ImageWorkspace() {
                 ariaLabel="Rasio aspek"
               />
             </Field>
-            <Field
-              label="Karakter konsisten (opsional)"
-              hint="Deskripsi wajah/pakaian agar sama di semua adegan."
-            >
-              <Input
-                value={character}
-                onChange={(e) => setCharacter(e.target.value)}
-                placeholder="mis. pria 30-an, kemeja batik biru, kacamata"
-              />
-            </Field>
+            {oren ? (
+              <Field label="Karakter terkunci: Oren" hint="Otomatis dimasukkan ke setiap prompt.">
+                <p className="rounded-lg border border-oren/30 bg-oren/5 p-2.5 font-mono text-[11px] leading-relaxed text-muted-foreground">
+                  {OREN_CHARACTER_EN}
+                </p>
+              </Field>
+            ) : (
+              <Field
+                label={active.nicheKey === "mukbang" ? "Host & meja makan (opsional)" : "Karakter konsisten (opsional)"}
+                hint="Deskripsi wajah/pakaian/peralatan agar sama di semua adegan."
+              >
+                <Input
+                  value={character}
+                  onChange={(e) => setCharacter(e.target.value)}
+                  placeholder={
+                    active.nicheKey === "mukbang"
+                      ? "mis. host wanita 20-an, kaos hitam, meja kayu, mangkuk hitam"
+                      : "mis. pria 30-an, kemeja batik biru, kacamata"
+                  }
+                />
+              </Field>
+            )}
             <GenerateButton loading={loading} onClick={generate} disabled={!active.scenes.length}>
               {active.imagePrompts.length ? "Buat ulang prompt" : "Buat prompt gambar"}
             </GenerateButton>

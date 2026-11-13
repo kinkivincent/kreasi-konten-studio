@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import {
+  ConsistencyNote,
   DemoNotice,
   EmptyResult,
   Field,
@@ -36,6 +37,7 @@ import {
   type VideoFormat,
 } from "@/lib/niches";
 import { ideasInput, nicheOf, STORY_MODES, type Idea } from "@/lib/studio-types";
+import { ideaGaps } from "@/lib/story-consistency";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/ide")({
@@ -105,7 +107,7 @@ function IdeaWorkspace() {
     if (key === nicheKey) return;
     if (active.ideas.length && !window.confirm("Ganti niche akan menghapus ide yang sudah ada. Lanjutkan?"))
       return;
-    updateActive({ nicheKey: key, includeOren: false, ideas: [] });
+    updateActive({ nicheKey: key, includeOren: false, ideas: [], ideasReview: undefined });
     setTheme(AUTO_THEME);
   };
 
@@ -124,7 +126,7 @@ function IdeaWorkspace() {
       storyMode,
       history,
     });
-    if (res) updateActive({ ideas: res.ideas, niche: topic || active.niche });
+    if (res) updateActive({ ideas: res.ideas, ideasReview: res.review, niche: topic || active.niche });
   };
 
   const select = (idea: Idea) => updateActive({ selectedIdea: idea });
@@ -351,6 +353,7 @@ function IdeaWorkspace() {
           />
         ) : (
           <>
+            <ConsistencyNote review={active.ideasReview} />
             {active.ideas.length > 1 && (
               <p className="mb-3 text-xs text-muted-foreground">
                 Pilih satu ide untuk proyek ini, atau jadikan ide lain proyek baru agar bisa
@@ -395,9 +398,12 @@ function IdeaCard({
 }) {
   const arc = [
     { label: "Awal", text: idea.beginning },
-    { label: "Tengah", text: idea.middle },
+    { label: "Perkembangan", text: idea.middle },
+    { label: "Klimaks", text: idea.climax },
     { label: "Akhir", text: idea.end },
   ].filter((a) => a.text);
+  // Only ideas made by the Story Director carry an arc; manual/older ideas are not flagged.
+  const gaps = idea.beginning !== undefined ? ideaGaps(idea) : [];
   return (
     <li className={cn("film-panel p-5 transition-colors", selected && "border-primary/70 shadow-glow")}>
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -426,7 +432,7 @@ function IdeaCard({
         </p>
       )}
       {arc.length > 0 && (
-        <ol className="mt-3 grid gap-2 sm:grid-cols-3">
+        <ol className={cn("mt-3 grid gap-2 sm:grid-cols-2", arc.length === 3 && "lg:grid-cols-3", arc.length === 4 && "lg:grid-cols-4")}>
           {arc.map((a) => (
             <li key={a.label} className="rounded-lg border border-border bg-surface p-2.5 text-xs">
               <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-wider text-primary">
@@ -436,6 +442,20 @@ function IdeaCard({
             </li>
           ))}
         </ol>
+      )}
+      {idea.resolution && (
+        <p className="mt-3 text-sm text-muted-foreground">
+          <span className="font-semibold text-success">Konflik selesai:</span> {idea.resolution}
+        </p>
+      )}
+      {idea.continuityNotes && (
+        <p className="mt-2 text-xs text-muted-foreground">
+          <span className="font-semibold text-foreground">Harus tetap konsisten:</span>{" "}
+          {idea.continuityNotes}
+        </p>
+      )}
+      {gaps.length > 0 && (
+        <p className="mt-2 text-xs text-destructive">Belum lengkap: {gaps.join(", ")}. Coba buat ulang.</p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">Potensi menarik penonton:</span>{" "}

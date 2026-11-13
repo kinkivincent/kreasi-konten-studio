@@ -34,7 +34,7 @@ import {
   type NicheKey,
   type VideoFormat,
 } from "@/lib/niches";
-import type { Project } from "@/lib/studio-types";
+import type { ConsistencyReview, Project } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
 import type { NavPath } from "./nav";
 
@@ -216,6 +216,33 @@ export function NextStep({ to, label, ready }: { to: NavPath; label: string; rea
         </Link>
       </Button>
     </div>
+  );
+}
+
+/** Shows what the AI consistency check fixed before the result was displayed. */
+export function ConsistencyNote({ review }: { review?: ConsistencyReview }) {
+  if (!review) return null;
+  if (!review.checked)
+    return (
+      <div className="mb-4 rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-xs">
+        Pemeriksaan konsistensi otomatis gagal dijalankan, jadi hasil ini belum dicek. Periksa
+        alurnya manual atau tekan buat ulang.
+      </div>
+    );
+  return (
+    <details className="mb-4 rounded-xl border border-success/40 bg-success/5 p-3 text-xs">
+      <summary className="cursor-pointer font-semibold text-success">
+        Dicek konsistensinya oleh AI ·{" "}
+        {review.fixes.length ? `${review.fixes.length} perbaikan` : "tidak ada kontradiksi"}
+      </summary>
+      {review.fixes.length > 0 && (
+        <ul className="mt-2 list-inside list-disc space-y-0.5 text-muted-foreground">
+          {review.fixes.map((f, i) => (
+            <li key={i}>{f}</li>
+          ))}
+        </ul>
+      )}
+    </details>
   );
 }
 

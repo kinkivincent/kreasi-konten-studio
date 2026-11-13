@@ -18,7 +18,7 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateSeo } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { seoInput, scriptToText } from "@/lib/studio-types";
+import { nicheOf, seoInput, scriptToText } from "@/lib/studio-types";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/seo")({
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/seo")({
     <>
       <PageHeader
         icon={TrendingUp}
-        eyebrow="Publikasi"
+        eyebrow="Langkah 07 · SEO"
         title="SEO YouTube"
         description="Judul, deskripsi, tag, dan hashtag yang dioptimalkan untuk pencarian dan rekomendasi YouTube."
       />
@@ -64,7 +64,7 @@ function SeoWorkspace() {
   const seo = active.seo;
 
   const generate = async () => {
-    const res = await run({ title, summary, keyword });
+    const res = await run({ niche: nicheOf(active), title, summary, keyword });
     if (res) updateActive({ seo: res });
   };
 

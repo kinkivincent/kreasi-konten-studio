@@ -1,3 +1,4 @@
+import { NICHES } from "./niches";
 import type { Project } from "./studio-types";
 import { scriptToText } from "./studio-types";
 
@@ -5,7 +6,8 @@ export function projectToMarkdown(p: Project): string {
   const out: string[] = [
     `# ${p.name}`,
     p.isDemo ? "> DEMO — contoh manual, bukan hasil AI." : "",
-    `Niche: ${p.niche || "-"}`,
+    `Niche: ${p.nicheKey === "lainnya" ? p.niche || "-" : NICHES[p.nicheKey].label}${p.nicheKey === "mukbang" && p.includeOren ? " (dengan Oren)" : ""}`,
+    `Format: ${p.videoFormat} · Durasi target: ${p.targetDurationSec} dtk`,
     "",
   ];
   if (p.selectedIdea) {
@@ -13,7 +15,18 @@ export function projectToMarkdown(p: Project): string {
       "## 1. Ide",
       `**${p.selectedIdea.title}**`,
       `Hook: ${p.selectedIdea.hook}`,
-      `Angle: ${p.selectedIdea.angle}`,
+      `Premis: ${p.selectedIdea.premise || p.selectedIdea.angle}`,
+      ...[
+        ["Konflik", p.selectedIdea.conflict],
+        ["Awal", p.selectedIdea.beginning],
+        ["Perkembangan", p.selectedIdea.middle],
+        ["Klimaks", p.selectedIdea.climax],
+        ["Akhir", p.selectedIdea.end],
+        ["Penyelesaian", p.selectedIdea.resolution],
+        ["Konsistensi", p.selectedIdea.continuityNotes],
+      ]
+        .filter(([, v]) => v)
+        .map(([k, v]) => `${k}: ${v}`),
       "",
     );
   }
@@ -24,6 +37,10 @@ export function projectToMarkdown(p: Project): string {
       out.push(
         `### Adegan ${s.number} · ${s.durationSec} dtk · ${s.shotType}`,
         `Visual: ${s.visual}`,
+        ...(s.action ? [`Aksi: ${s.action}`] : []),
+        ...(s.expression ? [`Ekspresi: ${s.expression}`] : []),
+        ...(s.location ? [`Lokasi & suasana: ${s.location}`] : []),
+        ...(s.continuity ? [`Kondisi akhir: ${s.continuity}`] : []),
         `Narasi: ${s.narration}`,
         `Mood: ${s.mood} · Transisi: ${s.transition}`,
         "",

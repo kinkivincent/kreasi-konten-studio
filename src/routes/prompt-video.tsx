@@ -18,7 +18,7 @@ import {
 import { useAiAction } from "@/hooks/use-ai-action";
 import { generateVideoPrompts } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
-import { videoPromptsInput } from "@/lib/studio-types";
+import { nicheOf, sceneForAi, videoPromptsInput } from "@/lib/studio-types";
 
 export const Route = createFileRoute("/prompt-video")({
   head: () => ({
@@ -70,16 +70,10 @@ function VideoWorkspace() {
 
   const generate = async () => {
     const res = await run({
+      niche: nicheOf(active),
       title,
       targetTool: tool,
-      scenes: active.scenes.map(({ number, visual, narration, mood, shotType, durationSec }) => ({
-        number,
-        visual,
-        narration,
-        mood,
-        shotType,
-        durationSec,
-      })),
+      scenes: active.scenes.map(sceneForAi),
       imagePrompts: active.imagePrompts.map((p) => ({
         sceneNumber: p.sceneNumber,
         prompt: p.prompt,

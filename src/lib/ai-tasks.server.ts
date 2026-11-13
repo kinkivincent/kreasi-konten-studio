@@ -23,27 +23,44 @@ const obj = (properties: Record<string, JsonSchema>): JsonSchema => ({
 const SYSTEM = `Kamu adalah produser konten video pendek senior di Indonesia: penulis naskah, sutradara, dan ahli growth YouTube Shorts/TikTok/Reels.
 Tulis dalam Bahasa Indonesia yang natural, kekinian, dan mudah diucapkan (boleh sedikit bahasa gaul bila cocok), kecuali diminta bahasa Inggris.
 Utamakan hook 1–3 detik yang kuat, retensi tinggi, alur jelas, dan fakta yang akurat. Jangan mengarang statistik spesifik; bila ragu, pakai bahasa umum.
+Cerita harus logis dan berkesinambungan: sebab-akibat jelas, setiap perubahan kondisi terjadi lewat tindakan yang terlihat, dan konflik yang dibuka di awal selalu diselesaikan di akhir.
 Selalu kembalikan JSON sesuai skema.`;
 
+const ideaObj = obj({
+  title: str,
+  theme: str,
+  premise: str,
+  hook: str,
+  conflict: str,
+  beginning: str,
+  middle: str,
+  climax: str,
+  end: str,
+  resolution: str,
+  continuityNotes: str,
+  format: str,
+  targetEmotion: str,
+  viralScore: int,
+  reason: str,
+});
+
+const sceneObj = obj({
+  number: int,
+  durationSec: num,
+  shotType: str,
+  visual: str,
+  action: str,
+  expression: str,
+  location: str,
+  continuity: str,
+  narration: str,
+  mood: str,
+  transition: str,
+});
+
 export const SCHEMAS = {
-  ideas: obj({
-    ideas: arr(
-      obj({
-        title: str,
-        theme: str,
-        premise: str,
-        hook: str,
-        conflict: str,
-        beginning: str,
-        middle: str,
-        end: str,
-        format: str,
-        targetEmotion: str,
-        viralScore: int,
-        reason: str,
-      }),
-    ),
-  }),
+  ideas: obj({ ideas: arr(ideaObj) }),
+  ideasReview: obj({ ideas: arr(ideaObj), fixes: arr(str) }),
   script: obj({
     title: str,
     hook: str,
@@ -51,22 +68,8 @@ export const SCHEMAS = {
     cta: str,
     estimatedDurationSec: int,
   }),
-  scenes: obj({
-    scenes: arr(
-      obj({
-        number: int,
-        durationSec: num,
-        shotType: str,
-        visual: str,
-        action: str,
-        expression: str,
-        location: str,
-        narration: str,
-        mood: str,
-        transition: str,
-      }),
-    ),
-  }),
+  scenes: obj({ scenes: arr(sceneObj) }),
+  scenesReview: obj({ scenes: arr(sceneObj), fixes: arr(str) }),
   imagePrompts: obj({
     prompts: arr(obj({ sceneNumber: int, prompt: str, negativePrompt: str, styleNotes: str })),
   }),
@@ -150,13 +153,14 @@ function friendlyError(error: unknown): string {
 export async function runAiTask<T>(
   name: keyof typeof SCHEMAS,
   userPrompt: string,
+  effort: "low" | "medium" = "low",
 ): Promise<AiResult<T>> {
   try {
     const response = await generateResponse({
       model: "openai/gpt-6-astra",
       instructions: SYSTEM,
       input: [{ role: "user", content: userPrompt }],
-      reasoning: { effort: "low" },
+      reasoning: { effort },
       text: {
         format: { type: "json_schema", name, strict: true, schema: SCHEMAS[name] },
       },

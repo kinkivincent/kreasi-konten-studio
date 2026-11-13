@@ -5,13 +5,15 @@ import { makeDemoProject } from "@/lib/demo-project";
 const base = () => emptyProject("p1", "Uji", "kuliner", 0);
 
 describe("production workflow", () => {
-  it("runs in the order Idea → Script → Scenes → Image Prompts → Video Prompts", () => {
+  it("runs in the order Idea → Script → Scenes → Image → Video → Voice-over → SEO", () => {
     expect(getWorkflow(base()).map((s) => s.path)).toEqual([
       "/ide",
       "/naskah",
       "/adegan",
       "/prompt-gambar",
       "/prompt-video",
+      "/voice-over",
+      "/seo",
     ]);
   });
 
@@ -34,10 +36,10 @@ describe("production workflow", () => {
     expect(getProgressPercent(p)).toBe(0);
   });
 
-  it("points the demo project (idea, script, scenes, image & video prompts filled) to no remaining step", () => {
+  it("points the demo project (idea through video prompts filled) to voice-over next", () => {
     const demo = makeDemoProject("d", 0);
     expect(demo.isDemo).toBe(true);
-    expect(getNextStep(demo)).toBeNull();
-    expect(getProgressPercent(demo)).toBe(100);
+    expect(getNextStep(demo)?.path).toBe("/voice-over");
+    expect(getProgressPercent(demo)).toBe(71);
   });
 });
