@@ -1,5 +1,14 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, Check, Download, FolderPlus, History, Minus, Plus, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  Download,
+  FolderPlus,
+  History,
+  Minus,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import heroImg from "@/assets/studio-hero.jpg";
 import orenImg from "@/assets/niche-oren.jpg";
 import mukbangImg from "@/assets/niche-mukbang.jpg";
@@ -75,8 +84,8 @@ function Dashboard() {
             Oren & Mukbang, <span className="text-gradient-ember">satu studio.</span>
           </h1>
           <p className="mt-4 max-w-lg text-sm text-muted-foreground md:text-base">
-            Produksi YouTube Shorts berbahasa Indonesia: ide cerita, naskah, adegan, prompt gambar
-            & video, voice-over, sampai SEO — semuanya dibuat oleh Lovable AI.
+            Produksi YouTube Shorts berbahasa Indonesia: ide cerita, naskah, adegan, prompt gambar &
+            video, voice-over, sampai SEO — semuanya dibuat oleh Lovable AI.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {active && next ? (
@@ -129,7 +138,8 @@ function Dashboard() {
             ))}
           </div>
           <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-primary">
-            Lihat riwayat <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+            Lihat riwayat{" "}
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
       </section>
@@ -324,7 +334,9 @@ function NicheStudioCard({ nicheKey, image }: { nicheKey: "oren" | "mukbang"; im
     >
       <img
         src={image}
-        alt={nicheKey === "oren" ? "Oren, anak kucing oranye bersyal merah" : "Hidangan mukbang pedas"}
+        alt={
+          nicheKey === "oren" ? "Oren, anak kucing oranye bersyal merah" : "Hidangan mukbang pedas"
+        }
         width={1280}
         height={768}
         loading="lazy"
@@ -340,7 +352,9 @@ function NicheStudioCard({ nicheKey, image }: { nicheKey: "oren" | "mukbang"; im
 
         <div className="mt-4 max-w-[17rem] rounded-lg border border-border bg-background/70 p-3 backdrop-blur">
           <div className="flex items-center justify-between text-xs">
-            <span className="uppercase tracking-wider text-muted-foreground">Produksi hari ini</span>
+            <span className="uppercase tracking-wider text-muted-foreground">
+              Produksi hari ini
+            </span>
             <span className="font-mono">
               {done}/{target} cerita
             </span>

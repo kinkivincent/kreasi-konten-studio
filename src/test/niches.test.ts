@@ -66,16 +66,28 @@ describe("niches", () => {
   });
 
   it("uses only same-niche, non-demo history (excluding the current project) to avoid repeats", () => {
-    const oren1 = { ...emptyProject("a", "A", "", 1, { nicheKey: "oren" }), selectedIdea: idea("Oren dipecat") };
-    const oren2 = { ...emptyProject("b", "B", "", 2, { nicheKey: "oren" }), ideas: [idea("Oren jualan")] };
-    const muk = { ...emptyProject("c", "C", "", 3, { nicheKey: "mukbang" }), selectedIdea: idea("Seblak level 10") };
+    const oren1 = {
+      ...emptyProject("a", "A", "", 1, { nicheKey: "oren" }),
+      selectedIdea: idea("Oren dipecat"),
+    };
+    const oren2 = {
+      ...emptyProject("b", "B", "", 2, { nicheKey: "oren" }),
+      ideas: [idea("Oren jualan")],
+    };
+    const muk = {
+      ...emptyProject("c", "C", "", 3, { nicheKey: "mukbang" }),
+      selectedIdea: idea("Seblak level 10"),
+    };
     const titles = historyForPrompt([oren1, oren2, muk], "oren", "b").map((h) => h.title);
     expect(titles).toEqual(["Oren dipecat"]);
   });
 
   it("counts today's stories per niche only when an idea was chosen", () => {
     const now = new Date(2026, 10, 12, 10).getTime();
-    const chosen = { ...emptyProject("a", "A", "", now, { nicheKey: "oren" }), selectedIdea: idea("x") };
+    const chosen = {
+      ...emptyProject("a", "A", "", now, { nicheKey: "oren" }),
+      selectedIdea: idea("x"),
+    };
     const empty = emptyProject("b", "B", "", now, { nicheKey: "oren" });
     const yesterday = { ...chosen, id: "c", createdAt: now - 86_400_000 };
     expect(storiesToday([chosen, empty, yesterday], "oren", now)).toBe(1);
@@ -83,7 +95,13 @@ describe("niches", () => {
   });
 
   it("upgrades projects saved before the niche update to the free-topic niche without losing content", () => {
-    const old = { id: "x", name: "Lama", niche: "kuliner", ideas: [idea("A")], createdAt: 5 } as never;
+    const old = {
+      id: "x",
+      name: "Lama",
+      niche: "kuliner",
+      ideas: [idea("A")],
+      createdAt: 5,
+    } as never;
     const p = normalizeProject(old);
     expect(p.nicheKey).toBe("lainnya");
     expect(p.ideas).toHaveLength(1);
@@ -102,7 +120,11 @@ describe("niches", () => {
       storyMode: "mandiri" as const,
       history: [],
     };
-    expect(ideasInput.safeParse({ ...base, niche: { key: "oren", includeOren: false } }).success).toBe(true);
-    expect(ideasInput.safeParse({ ...base, niche: { key: "lainnya", includeOren: false } }).success).toBe(false);
+    expect(
+      ideasInput.safeParse({ ...base, niche: { key: "oren", includeOren: false } }).success,
+    ).toBe(true);
+    expect(
+      ideasInput.safeParse({ ...base, niche: { key: "lainnya", includeOren: false } }).success,
+    ).toBe(false);
   });
 });

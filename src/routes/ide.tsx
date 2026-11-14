@@ -105,7 +105,10 @@ function IdeaWorkspace() {
 
   const changeNiche = (key: NicheKey) => {
     if (key === nicheKey) return;
-    if (active.ideas.length && !window.confirm("Ganti niche akan menghapus ide yang sudah ada. Lanjutkan?"))
+    if (
+      active.ideas.length &&
+      !window.confirm("Ganti niche akan menghapus ide yang sudah ada. Lanjutkan?")
+    )
       return;
     updateActive({ nicheKey: key, includeOren: false, ideas: [], ideasReview: undefined });
     setTheme(AUTO_THEME);
@@ -126,7 +129,8 @@ function IdeaWorkspace() {
       storyMode,
       history,
     });
-    if (res) updateActive({ ideas: res.ideas, ideasReview: res.review, niche: topic || active.niche });
+    if (res)
+      updateActive({ ideas: res.ideas, ideasReview: res.review, niche: topic || active.niche });
   };
 
   const select = (idea: Idea) => updateActive({ selectedIdea: idea });
@@ -405,7 +409,12 @@ function IdeaCard({
   // Only ideas made by the Story Director carry an arc; manual/older ideas are not flagged.
   const gaps = idea.beginning !== undefined ? ideaGaps(idea) : [];
   return (
-    <li className={cn("film-panel p-5 transition-colors", selected && "border-primary/70 shadow-glow")}>
+    <li
+      className={cn(
+        "film-panel p-5 transition-colors",
+        selected && "border-primary/70 shadow-glow",
+      )}
+    >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="mb-1 flex flex-wrap items-center gap-2">
@@ -432,7 +441,13 @@ function IdeaCard({
         </p>
       )}
       {arc.length > 0 && (
-        <ol className={cn("mt-3 grid gap-2 sm:grid-cols-2", arc.length === 3 && "lg:grid-cols-3", arc.length === 4 && "lg:grid-cols-4")}>
+        <ol
+          className={cn(
+            "mt-3 grid gap-2 sm:grid-cols-2",
+            arc.length === 3 && "lg:grid-cols-3",
+            arc.length === 4 && "lg:grid-cols-4",
+          )}
+        >
           {arc.map((a) => (
             <li key={a.label} className="rounded-lg border border-border bg-surface p-2.5 text-xs">
               <span className="mb-0.5 block font-mono text-[10px] uppercase tracking-wider text-primary">
@@ -455,7 +470,9 @@ function IdeaCard({
         </p>
       )}
       {gaps.length > 0 && (
-        <p className="mt-2 text-xs text-destructive">Belum lengkap: {gaps.join(", ")}. Coba buat ulang.</p>
+        <p className="mt-2 text-xs text-destructive">
+          Belum lengkap: {gaps.join(", ")}. Coba buat ulang.
+        </p>
       )}
       <p className="mt-3 text-xs text-muted-foreground">
         <span className="font-semibold text-foreground">Potensi menarik penonton:</span>{" "}

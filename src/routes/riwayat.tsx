@@ -110,7 +110,10 @@ function HistoryPage() {
             return (
               <li
                 key={p.id}
-                className={cn("film-panel flex flex-col p-5", p.id === active?.id && "border-primary/60")}
+                className={cn(
+                  "film-panel flex flex-col p-5",
+                  p.id === active?.id && "border-primary/60",
+                )}
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <NicheBadge project={p} />

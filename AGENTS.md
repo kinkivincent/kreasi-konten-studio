@@ -35,3 +35,5 @@ use the editor.
 - Project data is stored per browser in localStorage via `StudioProvider` (`src/lib/studio-store.tsx`) — no accounts or backend database yet; move to Lovable Cloud when sign-in is added.
 - Workflow step order and "done" rules live in `src/lib/workflow.ts` and are covered by `src/test/workflow.test.ts` — dashboard and sidebar both read from it.
 - Sample content comes only from `src/lib/demo-project.ts` with `isDemo: true`, which the UI uses to show DEMO labels.
+- Niche catalog (labels, themes, Oren identity, prompt context, history helpers) lives only in `src/lib/niches.ts` — every tool and page reads niche rules from one place so Oren stays identical everywhere.
+- Ideas and scenes are generated, then reviewed by a second AI call before display; scene durations are always normalized with `fitScenesToDuration` in `src/lib/story-consistency.ts` (tested in `src/test/story-consistency.test.ts`) so they sum exactly to the target length.

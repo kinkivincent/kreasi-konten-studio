@@ -1,28 +1,11 @@
 import type { Project } from "./studio-types";
-import {
-  DEFAULT_DURATION_SEC,
-  DEFAULT_VIDEO_FORMAT,
-  NICHE_KEYS,
-  type NicheKey,
-} from "./niches";
+import { DEFAULT_DURATION_SEC, DEFAULT_VIDEO_FORMAT, NICHE_KEYS, type NicheKey } from "./niches";
 
 export type WorkflowStepKey =
-  | "ide"
-  | "naskah"
-  | "adegan"
-  | "promptGambar"
-  | "promptVideo"
-  | "voiceOver"
-  | "seo";
+  "ide" | "naskah" | "adegan" | "promptGambar" | "promptVideo" | "voiceOver" | "seo";
 
 export type WorkflowPath =
-  | "/ide"
-  | "/naskah"
-  | "/adegan"
-  | "/prompt-gambar"
-  | "/prompt-video"
-  | "/voice-over"
-  | "/seo";
+  "/ide" | "/naskah" | "/adegan" | "/prompt-gambar" | "/prompt-video" | "/voice-over" | "/seo";
 
 export type WorkflowStep = {
   key: WorkflowStepKey;

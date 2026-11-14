@@ -98,7 +98,7 @@ export function Field({
   children,
 }: {
   label: string;
-  hint?: string;
+  hint?: string | undefined;
   children: ReactNode;
 }) {
   return (
@@ -220,7 +220,7 @@ export function NextStep({ to, label, ready }: { to: NavPath; label: string; rea
 }
 
 /** Shows what the AI consistency check fixed before the result was displayed. */
-export function ConsistencyNote({ review }: { review?: ConsistencyReview }) {
+export function ConsistencyNote({ review }: { review?: ConsistencyReview | undefined }) {
   if (!review) return null;
   if (!review.checked)
     return (
@@ -374,7 +374,11 @@ export function NewProjectForm({
               <Icon
                 className={cn(
                   "mb-1 size-4",
-                  key === "oren" ? "text-oren" : key === "mukbang" ? "text-mukbang" : "text-primary",
+                  key === "oren"
+                    ? "text-oren"
+                    : key === "mukbang"
+                      ? "text-mukbang"
+                      : "text-primary",
                 )}
               />
               <span className="block font-semibold">{NICHES[key].label}</span>
@@ -434,7 +438,11 @@ export function NewProjectForm({
       </div>
       {nicheKey === "mukbang" && (
         <label className="flex items-start gap-3 rounded-lg border border-border bg-surface p-3 text-sm">
-          <Switch checked={includeOren} onCheckedChange={setIncludeOren} aria-label="Libatkan Oren" />
+          <Switch
+            checked={includeOren}
+            onCheckedChange={setIncludeOren}
+            aria-label="Libatkan Oren"
+          />
           <span>
             <span className="font-semibold">Libatkan karakter Oren</span>
             <span className="block text-xs text-muted-foreground">

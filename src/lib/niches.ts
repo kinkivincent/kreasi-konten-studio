@@ -158,12 +158,17 @@ export function historyForPrompt(projects: Project[], nicheKey: NicheKey, exclud
     out.push({ title: title.slice(0, 200), premise: premise.slice(0, 400) });
   };
   const history = getNicheHistory(projects, nicheKey, excludeId);
-  for (const p of history) if (p.selectedIdea) push(p.selectedIdea.title, ideaPremise(p.selectedIdea));
+  for (const p of history)
+    if (p.selectedIdea) push(p.selectedIdea.title, ideaPremise(p.selectedIdea));
   for (const p of history) for (const i of p.ideas) push(i.title, ideaPremise(i));
   return out.slice(0, 40);
 }
 
-function ideaPremise(i: { premise?: string; angle: string; conflict?: string }) {
+function ideaPremise(i: {
+  premise?: string | undefined;
+  angle: string;
+  conflict?: string | undefined;
+}) {
   return [i.premise || i.angle, i.conflict].filter(Boolean).join(" — ");
 }
 
@@ -171,7 +176,9 @@ export function isSameDay(a: number, b: number) {
   const x = new Date(a);
   const y = new Date(b);
   return (
-    x.getFullYear() === y.getFullYear() && x.getMonth() === y.getMonth() && x.getDate() === y.getDate()
+    x.getFullYear() === y.getFullYear() &&
+    x.getMonth() === y.getMonth() &&
+    x.getDate() === y.getDate()
   );
 }
 

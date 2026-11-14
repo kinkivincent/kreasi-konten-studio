@@ -25,8 +25,8 @@ describe("story consistency", () => {
 
   it("lays scenes on one timeline with no gap or overlap", () => {
     const t = sceneTimeline(fitScenesToDuration(scenes(4, 6, 5), 60));
-    expect(t[0].start).toBe(0);
-    for (let i = 1; i < t.length; i++) expect(t[i].start).toBe(t[i - 1].end);
+    expect(t[0]?.start).toBe(0);
+    for (let i = 1; i < t.length; i++) expect(t[i]?.start).toBe(t[i - 1]?.end);
     expect(t.at(-1)?.end).toBe(60);
   });
 

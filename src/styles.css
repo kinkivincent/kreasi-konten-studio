@@ -126,7 +126,8 @@
     transparent 70%
   );
   --shadow-glow: 0 10px 40px -12px color-mix(in oklab, var(--primary) 55%, transparent);
-  --shadow-card: 0 1px 0 0 color-mix(in oklab, var(--foreground) 6%, transparent) inset,
+  --shadow-card:
+    0 1px 0 0 color-mix(in oklab, var(--foreground) 6%, transparent) inset,
     0 20px 40px -24px oklch(0 0 0 / 0.7);
 }
 
@@ -180,8 +181,12 @@
 }
 
 @keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
 }
 @utility animate-shimmer {
   background-image: linear-gradient(

@@ -66,7 +66,9 @@ const STYLES = [
 function ImageWorkspace() {
   const { active, updateActive } = useStudio();
   const [style, setStyle] = useState<(typeof STYLES)[number]>(
-    (active ? NICHES[active.nicheKey].defaultVisualStyle : "Cinematic photorealistic") as (typeof STYLES)[number],
+    (active
+      ? NICHES[active.nicheKey].defaultVisualStyle
+      : "Cinematic photorealistic") as (typeof STYLES)[number],
   );
   const [ratio, setRatio] = useState<(typeof ASPECT_RATIOS)[number]>(
     aspectOf(active?.videoFormat ?? ""),
@@ -134,7 +136,11 @@ function ImageWorkspace() {
               </Field>
             ) : (
               <Field
-                label={active.nicheKey === "mukbang" ? "Host & meja makan (opsional)" : "Karakter konsisten (opsional)"}
+                label={
+                  active.nicheKey === "mukbang"
+                    ? "Host & meja makan (opsional)"
+                    : "Karakter konsisten (opsional)"
+                }
                 hint="Deskripsi wajah/pakaian/peralatan agar sama di semua adegan."
               >
                 <Input

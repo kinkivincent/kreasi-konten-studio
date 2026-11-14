@@ -13,17 +13,17 @@ export type Idea = {
   /** Why it attracts viewers (potensi menarik penonton). */
   reason: string;
   /** Story Director fields — absent on ideas saved before the niche update. */
-  theme?: string;
-  premise?: string;
-  conflict?: string;
-  beginning?: string;
-  middle?: string;
-  climax?: string;
-  end?: string;
+  theme?: string | undefined;
+  premise?: string | undefined;
+  conflict?: string | undefined;
+  beginning?: string | undefined;
+  middle?: string | undefined;
+  climax?: string | undefined;
+  end?: string | undefined;
   /** How the opening conflict is resolved. */
-  resolution?: string;
+  resolution?: string | undefined;
   /** Characters/objects/places that must stay the same. */
-  continuityNotes?: string;
+  continuityNotes?: string | undefined;
 };
 
 export type ScriptSegment = { label: string; timing: string; text: string; visualNote: string };
@@ -44,12 +44,12 @@ export type Scene = {
   mood: string;
   transition: string;
   /** Action & movement of character/objects. */
-  action?: string;
-  expression?: string;
+  action?: string | undefined;
+  expression?: string | undefined;
   /** Location & atmosphere. */
-  location?: string;
+  location?: string | undefined;
   /** State at the end of the scene (positions, objects, food) the next scene starts from. */
-  continuity?: string;
+  continuity?: string | undefined;
 };
 
 /** Result of the AI consistency check run before results are shown. */
@@ -121,8 +121,8 @@ export type Project = {
   voiceOver: VoiceOver | null;
   thumbnails: ThumbnailConcept[];
   seo: Seo | null;
-  ideasReview?: ConsistencyReview;
-  scenesReview?: ConsistencyReview;
+  ideasReview?: ConsistencyReview | undefined;
+  scenesReview?: ConsistencyReview | undefined;
 };
 
 /* ---------- Input schemas (validated on the server) ---------- */

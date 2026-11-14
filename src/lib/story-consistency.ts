@@ -34,29 +34,34 @@ type SceneLike = { number: number; durationSec: number };
  */
 export function fitScenesToDuration<T extends SceneLike>(scenes: T[], targetSec: number): T[] {
   if (scenes.length === 0) return scenes;
-  const raw = scenes.map((s) => (Number.isFinite(s.durationSec) && s.durationSec > 0 ? s.durationSec : 1));
+  const raw = scenes.map((s) =>
+    Number.isFinite(s.durationSec) && s.durationSec > 0 ? s.durationSec : 1,
+  );
   const sum = raw.reduce((a, b) => a + b, 0);
   const minTotal = scenes.length;
   const target = Math.max(targetSec, minTotal);
-  const scaled = raw.map((d) => Math.max(1, Math.round(((d / sum) * target) * 2) / 2));
+  const scaled = raw.map((d) => Math.max(1, Math.round((d / sum) * target * 2) / 2));
   let diff = target - scaled.reduce((a, b) => a + b, 0);
   // Push the rounding remainder onto the longest scenes, 0.5 s at a time.
-  const order = scaled.map((_, i) => i).sort((a, b) => scaled[b] - scaled[a]);
+  const order = scaled.map((_, i) => i).sort((a, b) => (scaled[b] ?? 0) - (scaled[a] ?? 0));
   let k = 0;
   while (Math.abs(diff) >= 0.25 && k < 10000) {
-    const i = order[k % order.length];
+    const i = order[k % order.length] ?? 0;
+    const cur = scaled[i] ?? 1;
     const step = diff > 0 ? 0.5 : -0.5;
-    if (step > 0 || scaled[i] - 0.5 >= 1) {
-      scaled[i] += step;
+    if (step > 0 || cur - 0.5 >= 1) {
+      scaled[i] = cur + step;
       diff -= step;
     }
     k++;
   }
-  return scenes.map((s, i) => ({ ...s, number: i + 1, durationSec: scaled[i] }));
+  return scenes.map((s, i) => ({ ...s, number: i + 1, durationSec: scaled[i] ?? 1 }));
 }
 
 /** Start/end second of every scene on one contiguous timeline. */
-export function sceneTimeline(scenes: SceneLike[]): { number: number; start: number; end: number }[] {
+export function sceneTimeline(
+  scenes: SceneLike[],
+): { number: number; start: number; end: number }[] {
   let t = 0;
   return scenes.map((s) => {
     const start = t;
@@ -66,11 +71,11 @@ export function sceneTimeline(scenes: SceneLike[]): { number: number; start: num
 }
 
 type IdeaLike = {
-  conflict?: string;
-  beginning?: string;
-  middle?: string;
-  end?: string;
-  resolution?: string;
+  conflict?: string | undefined;
+  beginning?: string | undefined;
+  middle?: string | undefined;
+  end?: string | undefined;
+  resolution?: string | undefined;
 };
 
 /** Structural gaps an idea still has (empty arc parts); shown as a warning, never auto-filled. */

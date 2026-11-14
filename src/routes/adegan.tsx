@@ -99,7 +99,10 @@ function SceneWorkspace() {
 
   const total = active.scenes.reduce((a, s) => a + s.durationSec, 0);
   const timeline = sceneTimeline(active.scenes);
-  const fmt = (t: number) => `${Math.floor(t / 60)}:${String(Math.round((t % 60) * 10) / 10).padStart(2, "0")}`;
+  const fmt = (t: number) => {
+    const sec = Math.round((t % 60) * 10) / 10;
+    return `${Math.floor(t / 60)}:${sec < 10 ? "0" : ""}${sec}`;
+  };
   const imageOf = (n: number) => active.imagePrompts.find((p) => p.sceneNumber === n);
   const videoOf = (n: number) => active.videoPrompts.find((p) => p.sceneNumber === n);
   const voOf = (n: number) => active.voiceOver?.lines.filter((l) => l.sceneNumber === n) ?? [];
@@ -304,7 +307,9 @@ function SceneWorkspace() {
                       <SceneLinks
                         image={imageOf(s.number)?.prompt}
                         video={videoOf(s.number)?.prompt}
-                        vo={voOf(s.number).map((l) => l.text).join(" ")}
+                        vo={voOf(s.number)
+                          .map((l) => l.text)
+                          .join(" ")}
                       />
                     </div>
                   </div>
@@ -319,7 +324,15 @@ function SceneWorkspace() {
   );
 }
 
-function SceneLinks({ image, video, vo }: { image?: string; video?: string; vo?: string }) {
+function SceneLinks({
+  image,
+  video,
+  vo,
+}: {
+  image?: string | undefined;
+  video?: string | undefined;
+  vo?: string | undefined;
+}) {
   const items = [
     { label: "Prompt gambar", text: image },
     { label: "Prompt video", text: video },
