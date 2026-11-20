@@ -1,5 +1,6 @@
 import "./lib/error-capture";
 
+import { setGeminiRuntimeEnv } from "./lib/gemini-env.server";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
 
@@ -49,6 +50,8 @@ function isH3SwallowedErrorBody(body: string): boolean {
 // twice and renders garbled.
 export default {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // Pass Cloudflare Worker secrets to the server-only Gemini adapter.
+    setGeminiRuntimeEnv(env);
     try {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
