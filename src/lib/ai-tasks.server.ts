@@ -103,7 +103,7 @@ export const SCHEMAS = {
   }),
 } satisfies Record<string, JsonSchema>;
 
-const GEMINI_MODEL = "gemini-2.5-flash";
+const GEMINI_MODEL = "gemini-3.8-flash";
 
 class RefusalError extends Error {}
 class GeminiHttpError extends Error {
@@ -149,7 +149,7 @@ export async function runAiTask<T>(
   userPrompt: string,
   effort: "low" | "medium" = "low",
 ): Promise<AiResult<T>> {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env["GEMINI_API_KEY"];
   if (!apiKey)
     return {
       ok: false,
