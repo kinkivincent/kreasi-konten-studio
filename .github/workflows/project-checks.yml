@@ -1,4 +1,5 @@
 name: Project checks
+# Trigger CI on the migration branch so tests, lint, and build can run.
 
 on:
   push:
