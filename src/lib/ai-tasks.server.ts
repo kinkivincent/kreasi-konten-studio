@@ -1,13 +1,8 @@
-import {
-  GatewayError,
-  PaymentRequiredError,
-  PermissionDeniedError,
-  RateLimitError,
-  generateResponse,
-} from "@lovable.dev/ai-gateway";
 import type { AiResult } from "./studio-types";
+import { getGeminiRuntimeEnv } from "./gemini-env.server";
 
 type JsonSchema = Record<string, unknown>;
+type GeminiErrorPayload = { error?: { message?: string; status?: string; code?: number } };
 
 const str = { type: "string" } as const;
 const int = { type: "integer" } as const;
@@ -40,10 +35,9 @@ const ideaObj = obj({
   continuityNotes: str,
   format: str,
   targetEmotion: str,
-  viralScore: int,
+  viralScore: num,
   reason: str,
 });
-
 const sceneObj = obj({
   number: int,
   durationSec: num,
@@ -74,15 +68,7 @@ export const SCHEMAS = {
     prompts: arr(obj({ sceneNumber: int, prompt: str, negativePrompt: str, styleNotes: str })),
   }),
   videoPrompts: obj({
-    prompts: arr(
-      obj({
-        sceneNumber: int,
-        prompt: str,
-        cameraMovement: str,
-        subjectMotion: str,
-        durationSec: num,
-      }),
-    ),
+    prompts: arr(obj({ sceneNumber: int, prompt: str, cameraMovement: str, subjectMotion: str, durationSec: num })),
   }),
   voiceOver: obj({
     voiceDirection: str,
@@ -90,16 +76,7 @@ export const SCHEMAS = {
     lines: arr(obj({ sceneNumber: int, text: str, direction: str, pauseAfterSec: num })),
   }),
   thumbnail: obj({
-    concepts: arr(
-      obj({
-        headline: str,
-        subtext: str,
-        composition: str,
-        emotion: str,
-        colorPalette: arr(str),
-        imagePrompt: str,
-      }),
-    ),
+    concepts: arr(obj({ headline: str, subtext: str, composition: str, emotion: str, colorPalette: arr(str), imagePrompt: str })),
   }),
   seo: obj({
     titles: arr(str),
@@ -110,41 +87,116 @@ export const SCHEMAS = {
   }),
 } satisfies Record<string, JsonSchema>;
 
-function extractText(response: unknown): string | null {
-  if (!response || typeof response !== "object") return null;
-  const output = (response as { output?: unknown }).output;
-  if (!Array.isArray(output)) return null;
-  for (const item of output) {
-    if (!item || typeof item !== "object") continue;
-    const content = (item as { content?: unknown }).content;
-    if (!Array.isArray(content)) continue;
-    for (const part of content) {
-      if (part && typeof part === "object") {
-        const p = part as { type?: unknown; text?: unknown; refusal?: unknown };
-        if (p.type === "output_text" && typeof p.text === "string") return p.text;
-        if (p.type === "refusal" && typeof p.refusal === "string") {
-          throw new RefusalError(p.refusal);
-        }
+class RefusalError extends Error {}
+class GeminiRequestError extends Error {
+  constructor(message: string, readonly status: number) {
+    super(message);
+  }
+}
+
+// Gemini's JSON schema supports this subset. The full schema remains for local validation.
+function toGeminiSchema(schema: JsonSchema): Record<string, unknown> {
+  const type = schema.type;
+  const result: Record<string, unknown> = {};
+  if (typeof type === "string") result.type = type.toUpperCase();
+  if (Array.isArray(schema.required)) result.required = schema.required;
+  if (schema.properties && typeof schema.properties === "object") {
+    result.properties = Object.fromEntries(
+      Object.entries(schema.properties as Record<string, JsonSchema>).map(([key, value]) => [
+        key,
+        toGeminiSchema(value),
+      ]),
+    );
+  }
+  if (schema.items && typeof schema.items === "object") {
+    result.items = toGeminiSchema(schema.items as JsonSchema);
+  }
+  if (Array.isArray(schema.enum)) result.enum = schema.enum;
+  return result;
+}
+
+function validateValue(value: unknown, schema: JsonSchema, path = "hasil"): string | null {
+  const type = schema.type;
+  if (type === "string" && typeof value !== "string") return `${path} harus berupa teks`;
+  if (type === "integer" && !Number.isInteger(value)) return `${path} harus berupa bilangan bulat`;
+  if (type === "number" && (typeof value !== "number" || !Number.isFinite(value))) {
+    return `${path} harus berupa angka`;
+  }
+  if (type === "array") {
+    if (!Array.isArray(value)) return `${path} harus berupa daftar`;
+    if (schema.items && typeof schema.items === "object") {
+      for (let i = 0; i < value.length; i++) {
+        const issue = validateValue(value[i], schema.items as JsonSchema, `${path}[${i}]`);
+        if (issue) return issue;
+      }
+    }
+  }
+  if (type === "object") {
+    if (!value || typeof value !== "object" || Array.isArray(value)) {
+      return `${path} harus berupa objek`;
+    }
+    const record = value as Record<string, unknown>;
+    const required = Array.isArray(schema.required) ? (schema.required as string[]) : [];
+    const properties =
+      schema.properties && typeof schema.properties === "object"
+        ? (schema.properties as Record<string, JsonSchema>)
+        : {};
+    for (const key of required) {
+      if (!(key in record)) return `${path}.${key} tidak ditemukan`;
+    }
+    if (schema.additionalProperties === false) {
+      for (const key of Object.keys(record)) {
+        if (!(key in properties)) return `${path}.${key} tidak dikenal`;
+      }
+    }
+    for (const [key, childSchema] of Object.entries(properties)) {
+      if (key in record) {
+        const issue = validateValue(record[key], childSchema, `${path}.${key}`);
+        if (issue) return issue;
       }
     }
   }
   return null;
 }
 
-class RefusalError extends Error {}
+function parseGeminiText(payload: unknown): string | null {
+  if (!payload || typeof payload !== "object") return null;
+  const candidates = (payload as { candidates?: unknown }).candidates;
+  if (!Array.isArray(candidates) || !candidates.length) return null;
+  const candidate = candidates[0] as {
+    content?: { parts?: unknown[] };
+    finishReason?: string;
+  };
+  if (candidate.finishReason === "SAFETY" || candidate.finishReason === "PROHIBITED_CONTENT") {
+    throw new RefusalError("Permintaan ditolak oleh filter keamanan.");
+  }
+  const parts = candidate.content?.parts;
+  if (!Array.isArray(parts)) return null;
+  const textPart = parts.find(
+    (part) => part && typeof part === "object" && typeof (part as { text?: unknown }).text === "string",
+  ) as { text: string } | undefined;
+  return textPart?.text ?? null;
+}
 
 function friendlyError(error: unknown): string {
-  if (error instanceof RefusalError)
+  if (error instanceof RefusalError) {
     return "AI menolak permintaan ini. Coba ubah topik atau kata-katanya.";
-  if (error instanceof PaymentRequiredError)
-    return "Kredit AI di workspace habis. Tambahkan kredit di pengaturan workspace Lovable, lalu coba lagi.";
-  if (error instanceof RateLimitError)
-    return "Terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.";
-  if (error instanceof PermissionDeniedError)
-    return "Akses ke model AI ditolak oleh pengaturan workspace.";
-  if (error instanceof GatewayError) {
-    console.error("[ai] gateway error", error.code, error.httpStatus, error.ids);
-    return "Layanan AI sedang bermasalah. Hasil mungkin belum terbuat—coba lagi sebentar lagi.";
+  }
+  if (error instanceof GeminiRequestError) {
+    console.error("[ai] Gemini API error", error.status, error.message);
+    if (error.status === 400) {
+      return "Format permintaan AI tidak diterima. Periksa prompt atau skema, lalu coba lagi.";
+    }
+    if (error.status === 401 || error.status === 403) {
+      return "API key Gemini tidak valid atau akses API ditolak. Periksa Secret GEMINI_API_KEY dan akses Gemini API.";
+    }
+    if (error.status === 429) {
+      return "Kuota atau batas permintaan Gemini sedang tercapai. Tunggu hingga kuota tersedia kembali.";
+    }
+    if (error.status >= 500) {
+      return "Layanan Gemini sedang mengalami gangguan. Coba lagi beberapa saat.";
+    }
+    return "Gemini gagal memproses permintaan. Coba lagi.";
   }
   console.error("[ai] unexpected error", error);
   return "Terjadi kesalahan saat memproses hasil AI. Coba lagi.";
@@ -153,21 +205,59 @@ function friendlyError(error: unknown): string {
 export async function runAiTask<T>(
   name: keyof typeof SCHEMAS,
   userPrompt: string,
-  effort: "low" | "medium" = "low",
+  _effort: "low" | "medium" = "low",
 ): Promise<AiResult<T>> {
   try {
-    const response = await generateResponse({
-      model: "openai/gpt-6-astra",
-      instructions: SYSTEM,
-      input: [{ role: "user", content: userPrompt }],
-      reasoning: { effort },
-      text: {
-        format: { type: "json_schema", name, strict: true, schema: SCHEMAS[name] },
+    // Read the binding passed by the Cloudflare Worker fetch handler; never expose it to the client.
+    const env = getGeminiRuntimeEnv();
+    const apiKey = env.GEMINI_API_KEY?.trim();
+    if (!apiKey) {
+      return {
+        ok: false,
+        error: "Secret GEMINI_API_KEY belum dipasang di pengaturan server aplikasi.",
+      };
+    }
+
+    const model = env.GEMINI_MODEL?.trim() || "gemini-3.1-flash-lite";
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+      {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseJsonSchema: toGeminiSchema(SCHEMAS[name]),
+          },
+        }),
       },
-    });
-    const raw = extractText(response);
-    if (!raw) return { ok: false, error: "AI tidak mengembalikan hasil. Coba lagi." };
-    return { ok: true, data: JSON.parse(raw) as T };
+    );
+
+    const payload = (await response.json().catch(() => null)) as GeminiErrorPayload | null;
+    if (!response.ok) {
+      throw new GeminiRequestError(payload?.error?.message || `HTTP ${response.status}`, response.status);
+    }
+    const raw = parseGeminiText(payload);
+    if (!raw) return { ok: false, error: "Gemini tidak mengembalikan hasil teks. Coba lagi." };
+
+    let data: unknown;
+    try {
+      data = JSON.parse(raw);
+    } catch {
+      return { ok: false, error: "Gemini mengirim format JSON yang tidak valid. Silakan coba lagi." };
+    }
+
+    const validationError = validateValue(data, SCHEMAS[name]);
+    if (validationError) {
+      console.error("[ai] Gemini schema validation failed", name, validationError);
+      return {
+        ok: false,
+        error: "Struktur hasil AI belum lengkap atau tidak sesuai. Coba ulangi proses.",
+      };
+    }
+    return { ok: true, data: data as T };
   } catch (error) {
     return { ok: false, error: friendlyError(error) };
   }

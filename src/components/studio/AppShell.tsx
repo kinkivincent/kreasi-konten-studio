@@ -43,7 +43,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             {active?.isDemo && <Badge variant="demo">Demo</Badge>}
             <Badge variant="signal" className="ml-auto hidden gap-1.5 sm:inline-flex">
-              <Sparkles className="size-3" /> Lovable AI aktif
+              <Sparkles className="size-3" /> Gemini API
             </Badge>
           </header>
           <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 md:px-8 md:py-10">

@@ -16,9 +16,11 @@ dist-ssr
 .nitro
 *.local
 
-# Wrangler / Cloudflare
+# Environment secrets - never commit API keys
+.env*
+!.env.example
+.dev.vars*
 .wrangler/
-.dev.vars
 
 # Editor directories and files
 .vscode/*

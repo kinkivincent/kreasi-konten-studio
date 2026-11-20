@@ -176,7 +176,7 @@ export function GeneratingSkeleton({ rows = 4 }: { rows?: number }) {
         <div key={i} className="animate-shimmer h-24 rounded-xl border border-border bg-muted/40" />
       ))}
       <p className="text-center font-mono text-xs text-signal">
-        Lovable AI sedang menulis… biasanya 10–40 detik
+        Gemini sedang menulis… biasanya 10–40 detik
       </p>
     </div>
   );
