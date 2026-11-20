@@ -53,7 +53,7 @@ describe("runAiTask Gemini integration", () => {
     const fetchMock = vi.fn().mockResolvedValue(
       new Response(
         JSON.stringify({
-          candidates: [{ content: { parts: [{ text: JSON.stringify({ ideas: [{ title: "judul" }] }) }] }],
+          candidates: [{ content: { parts: [{ text: JSON.stringify({ ideas: [{ title: "judul" }] }) }] } }],
         }),
         { status: 200 },
       ),
