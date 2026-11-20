@@ -131,18 +131,35 @@ function friendlyError(error: unknown): string {
   if (error instanceof RefusalError)
     return "AI menolak permintaan ini. Coba ubah topik atau kata-katanya.";
   if (error instanceof GeminiHttpError) {
-    console.error("[ai] gemini error", error.status, error.detail.slice(0, 500));
-    if (error.status === 429)
-      return "Kuota atau batas permintaan Gemini tercapai. Tunggu sebentar lalu coba lagi.";
-    if (error.status === 400 && /API key/i.test(error.detail))
-      return "GEMINI_API_KEY tidak valid. Periksa kembali key di pengaturan secret.";
-    if (error.status === 401 || error.status === 403)
-      return "Akses Gemini ditolak. Periksa GEMINI_API_KEY dan izin project Google AI Studio.";
-    return "Layanan Gemini sedang bermasalah. Coba lagi sebentar lagi.";
+    const s = error.status;
+    if (s === 503)
+      return "Server Gemini sedang sibuk (503) dan sudah dicoba ulang. Coba lagi beberapa menit lagi.";
+    if (s === 429)
+      return "Batas permintaan atau kuota Gemini tercapai (429). Tunggu sebentar lalu coba lagi.";
+    if (s === 400 && /API key/i.test(error.detail))
+      return "GEMINI_API_KEY tidak valid (400). Periksa kembali key di pengaturan secret.";
+    if (s === 400) return "Permintaan ke Gemini ditolak karena format tidak sesuai (400).";
+    if (s === 401 || s === 403)
+      return `Akses Gemini ditolak (${s}). Periksa GEMINI_API_KEY dan izin project Google AI Studio.`;
+    if (s === 404) return "Model Gemini tidak ditemukan (404).";
+    return `Layanan Gemini mengembalikan error ${s}. Coba lagi sebentar lagi.`;
   }
   console.error("[ai] unexpected error", error);
   return "Terjadi kesalahan saat memproses hasil AI. Coba lagi.";
 }
+
+/** Original Google error text, for server logs. */
+function googleMessage(body: string): string {
+  try {
+    const e = (JSON.parse(body) as { error?: { status?: string; message?: string } }).error;
+    if (e) return `${e.status ?? ""} ${e.message ?? ""}`.trim();
+  } catch {
+    /* not JSON */
+  }
+  return body.slice(0, 500);
+}
+
+const RETRY_DELAYS_MS = [2000, 5000];
 
 export async function runAiTask<T>(
   name: keyof typeof SCHEMAS,
@@ -156,9 +173,9 @@ export async function runAiTask<T>(
       error: "GEMINI_API_KEY belum diatur. Tambahkan secret tersebut lalu coba lagi.",
     };
   try {
-    const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
-      {
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+    const send = () =>
+      fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
         body: JSON.stringify({
@@ -170,9 +187,19 @@ export async function runAiTask<T>(
             thinkingConfig: { thinkingBudget: effort === "medium" ? 4096 : 1024 },
           },
         }),
-      },
-    );
-    if (!res.ok) throw new GeminiHttpError(res.status, await res.text());
+      });
+    let res = await send();
+    // Up to 2 retries with growing delay, only for 503 (server busy).
+    for (let attempt = 0; !res.ok; attempt++) {
+      const body = await res.text();
+      console.error(
+        `[ai] gemini ${name} HTTP ${res.status} (attempt ${attempt + 1}, model ${GEMINI_MODEL}): ${googleMessage(body)}`,
+      );
+      if (res.status !== 503 || attempt >= RETRY_DELAYS_MS.length)
+        throw new GeminiHttpError(res.status, body);
+      await new Promise((r) => setTimeout(r, RETRY_DELAYS_MS[attempt]));
+      res = await send();
+    }
     const json = (await res.json()) as {
       promptFeedback?: { blockReason?: string };
       candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
