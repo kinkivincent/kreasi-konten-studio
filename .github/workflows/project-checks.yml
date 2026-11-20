@@ -3,9 +3,11 @@ name: Project checks
 on:
   push:
     branches:
+      - main
       - Branch-name-gemini-migration
   pull_request:
     branches:
+      - main
       - Branch-name-gemini-migration
   workflow_dispatch:
 
