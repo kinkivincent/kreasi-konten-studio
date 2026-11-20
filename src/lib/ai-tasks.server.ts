@@ -1,10 +1,3 @@
-import {
-  GatewayError,
-  PaymentRequiredError,
-  PermissionDeniedError,
-  RateLimitError,
-  generateResponse,
-} from "@lovable.dev/ai-gateway";
 import type { AiResult } from "./studio-types";
 
 type JsonSchema = Record<string, unknown>;
@@ -110,41 +103,42 @@ export const SCHEMAS = {
   }),
 } satisfies Record<string, JsonSchema>;
 
-function extractText(response: unknown): string | null {
-  if (!response || typeof response !== "object") return null;
-  const output = (response as { output?: unknown }).output;
-  if (!Array.isArray(output)) return null;
-  for (const item of output) {
-    if (!item || typeof item !== "object") continue;
-    const content = (item as { content?: unknown }).content;
-    if (!Array.isArray(content)) continue;
-    for (const part of content) {
-      if (part && typeof part === "object") {
-        const p = part as { type?: unknown; text?: unknown; refusal?: unknown };
-        if (p.type === "output_text" && typeof p.text === "string") return p.text;
-        if (p.type === "refusal" && typeof p.refusal === "string") {
-          throw new RefusalError(p.refusal);
-        }
-      }
-    }
-  }
-  return null;
-}
+const GEMINI_MODEL = "gemini-2.5-flash";
 
 class RefusalError extends Error {}
+class GeminiHttpError extends Error {
+  constructor(
+    public status: number,
+    public detail: string,
+  ) {
+    super(`Gemini HTTP ${status}`);
+  }
+}
+
+/** Gemini's JSON-schema subset: drop keys it may reject. */
+function toGeminiSchema(schema: unknown): unknown {
+  if (Array.isArray(schema)) return schema.map(toGeminiSchema);
+  if (!schema || typeof schema !== "object") return schema;
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(schema)) {
+    if (k === "additionalProperties") continue;
+    out[k] = toGeminiSchema(v);
+  }
+  return out;
+}
 
 function friendlyError(error: unknown): string {
   if (error instanceof RefusalError)
     return "AI menolak permintaan ini. Coba ubah topik atau kata-katanya.";
-  if (error instanceof PaymentRequiredError)
-    return "Kredit AI di workspace habis. Tambahkan kredit di pengaturan workspace Lovable, lalu coba lagi.";
-  if (error instanceof RateLimitError)
-    return "Terlalu banyak permintaan dalam waktu singkat. Tunggu sebentar lalu coba lagi.";
-  if (error instanceof PermissionDeniedError)
-    return "Akses ke model AI ditolak oleh pengaturan workspace.";
-  if (error instanceof GatewayError) {
-    console.error("[ai] gateway error", error.code, error.httpStatus, error.ids);
-    return "Layanan AI sedang bermasalah. Hasil mungkin belum terbuat—coba lagi sebentar lagi.";
+  if (error instanceof GeminiHttpError) {
+    console.error("[ai] gemini error", error.status, error.detail.slice(0, 500));
+    if (error.status === 429)
+      return "Kuota atau batas permintaan Gemini tercapai. Tunggu sebentar lalu coba lagi.";
+    if (error.status === 400 && /API key/i.test(error.detail))
+      return "GEMINI_API_KEY tidak valid. Periksa kembali key di pengaturan secret.";
+    if (error.status === 401 || error.status === 403)
+      return "Akses Gemini ditolak. Periksa GEMINI_API_KEY dan izin project Google AI Studio.";
+    return "Layanan Gemini sedang bermasalah. Coba lagi sebentar lagi.";
   }
   console.error("[ai] unexpected error", error);
   return "Terjadi kesalahan saat memproses hasil AI. Coba lagi.";
@@ -155,17 +149,38 @@ export async function runAiTask<T>(
   userPrompt: string,
   effort: "low" | "medium" = "low",
 ): Promise<AiResult<T>> {
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey)
+    return {
+      ok: false,
+      error: "GEMINI_API_KEY belum diatur. Tambahkan secret tersebut lalu coba lagi.",
+    };
   try {
-    const response = await generateResponse({
-      model: "openai/gpt-6-astra",
-      instructions: SYSTEM,
-      input: [{ role: "user", content: userPrompt }],
-      reasoning: { effort },
-      text: {
-        format: { type: "json_schema", name, strict: true, schema: SCHEMAS[name] },
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: SYSTEM }] },
+          contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+          generationConfig: {
+            responseMimeType: "application/json",
+            responseJsonSchema: toGeminiSchema(SCHEMAS[name]),
+            thinkingConfig: { thinkingBudget: effort === "medium" ? 4096 : 1024 },
+          },
+        }),
       },
-    });
-    const raw = extractText(response);
+    );
+    if (!res.ok) throw new GeminiHttpError(res.status, await res.text());
+    const json = (await res.json()) as {
+      promptFeedback?: { blockReason?: string };
+      candidates?: { finishReason?: string; content?: { parts?: { text?: string }[] } }[];
+    };
+    if (json.promptFeedback?.blockReason) throw new RefusalError(json.promptFeedback.blockReason);
+    const cand = json.candidates?.[0];
+    if (cand?.finishReason === "SAFETY") throw new RefusalError("SAFETY");
+    const raw = cand?.content?.parts?.map((p) => p.text ?? "").join("") ?? "";
     if (!raw) return { ok: false, error: "AI tidak mengembalikan hasil. Coba lagi." };
     return { ok: true, data: JSON.parse(raw) as T };
   } catch (error) {
