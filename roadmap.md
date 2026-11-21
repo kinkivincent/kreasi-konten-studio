@@ -6,6 +6,6 @@
 - [x] Two niches update: Oren Shorts / Mukbang Studio, AI Story Director, 7-step flow, history page, anti-repeat, daily target
 - [x] Story Director consistency fix: whole arc, scene continuity, object state, durations sum to target, review pass before showing
 - [x] Tests (niches, Oren identity, history, exact scene timing)
-- [ ] End-to-end check with real AI — blocked: workspace AI credits are used up
+- [ ] LIVE end-to-end melalui tombol: ide → naskah → adegan → prompt gambar → prompt video → VO → SEO → riwayat; bukti per fitur dan label status
 - [ ] Optional: accounts + cloud storage for projects (needs user go-ahead)
 - [ ] Optional: generate actual images/thumbnails with AI (extra credits, needs user go-ahead)
