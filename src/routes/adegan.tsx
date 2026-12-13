@@ -354,7 +354,9 @@ function SceneLinks({
             </span>
             <CopyButton text={x.text} label="Salin" className="h-6 px-2 text-[11px]" />
           </div>
-          <p className="line-clamp-3 font-mono text-[11px] text-muted-foreground">{x.text}</p>
+          <p className="whitespace-pre-wrap break-words font-mono text-[11px] text-muted-foreground">
+            {x.text}
+          </p>
         </div>
       ))}
     </div>

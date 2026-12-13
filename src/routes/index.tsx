@@ -85,7 +85,7 @@ function Dashboard() {
           </h1>
           <p className="mt-4 max-w-lg text-sm text-muted-foreground md:text-base">
             Produksi YouTube Shorts berbahasa Indonesia: ide cerita, naskah, adegan, prompt gambar &
-            video, voice-over, sampai SEO — semuanya dibuat oleh Lovable AI.
+            video, naskah voice-over, sampai SEO — teks dibuat melalui Gemini API.
           </p>
           <div className="mt-6 flex flex-wrap gap-2">
             {active && next ? (

@@ -108,7 +108,7 @@ export function AppSidebar() {
         )}
         {!collapsed && (
           <p className="px-2 py-1 text-[11px] leading-relaxed text-muted-foreground">
-            Proyek tersimpan di browser ini. Hasil AI dibuat oleh Lovable AI.
+            Proyek tersimpan di browser ini. Pembuatan teks AI melalui Gemini API.
           </p>
         )}
       </SidebarFooter>

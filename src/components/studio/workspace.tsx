@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from "react";
-import { Link } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowRight,
   Cat,
@@ -176,7 +176,7 @@ export function GeneratingSkeleton({ rows = 4 }: { rows?: number }) {
         <div key={i} className="animate-shimmer h-24 rounded-xl border border-border bg-muted/40" />
       ))}
       <p className="text-center font-mono text-xs text-signal">
-        Lovable AI sedang menulis… biasanya 10–40 detik
+        Gemini sedang menulis dan memeriksa hasil…
       </p>
     </div>
   );
@@ -248,14 +248,46 @@ export function ConsistencyNote({ review }: { review?: ConsistencyReview | undef
 
 export function DemoNotice() {
   const { active } = useStudio();
-  if (!active?.isDemo) return null;
+  const path = useRouterState({ select: (r) => r.location.pathname });
+  const unavailable =
+    path === "/prompt-gambar"
+      ? "File gambar otomatis"
+      : path === "/prompt-video"
+        ? "File video otomatis"
+        : path === "/voice-over"
+          ? "File audio AI"
+          : path === "/thumbnail"
+            ? "Gambar latar AI otomatis"
+            : null;
   return (
-    <div className="mb-6 flex items-center gap-3 rounded-xl border border-demo/40 bg-demo/10 p-3 text-sm">
-      <Badge variant="demo">Demo</Badge>
-      <span className="text-muted-foreground">
-        Isi proyek ini adalah contoh tulisan manual, bukan hasil AI. Tekan tombol buat untuk
-        menggantinya dengan hasil AI asli.
-      </span>
+    <div className="mb-6 space-y-2 text-sm">
+      {active?.isDemo ? (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-demo/40 bg-demo/10 p-3">
+          <Badge variant="demo">DEMO</Badge>
+          <span className="text-muted-foreground">
+            Proyek contoh tulisan manual, bukan bukti hasil AI langsung.
+          </span>
+        </div>
+      ) : (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="signal">LIVE</Badge>
+          <span className="text-muted-foreground">Pembuatan teks melalui Gemini API</span>
+        </div>
+      )}
+      {unavailable && (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="outline">BELUM TERSEDIA</Badge>
+          <span className="text-muted-foreground">
+            {unavailable}. Hasil di halaman ini berupa{" "}
+            {path === "/voice-over"
+              ? "naskah narasi, bukan rekaman suara"
+              : path === "/thumbnail"
+                ? "konsep; editor PNG tetap tersedia"
+                : "prompt teks, bukan file gambar/video"}
+            .
+          </span>
+        </div>
+      )}
     </div>
   );
 }

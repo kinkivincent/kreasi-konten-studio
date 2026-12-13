@@ -117,7 +117,7 @@ function HistoryPage() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <NicheBadge project={p} />
-                  {p.isDemo && <Badge variant="demo">Demo</Badge>}
+                  <Badge variant={p.isDemo ? "demo" : "signal"}>{p.isDemo ? "DEMO" : "LIVE"}</Badge>
                   {p.id === active?.id && <Badge variant="outline">Aktif</Badge>}
                   <span className="ml-auto font-mono text-[11px] text-muted-foreground">
                     {new Date(p.updatedAt || p.createdAt).toLocaleString("id-ID", {
