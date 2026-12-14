@@ -86,6 +86,7 @@ export function emptyProject(
     voiceOver: null,
     thumbnails: [],
     seo: null,
+    plan: [],
   };
 }
 
@@ -104,5 +105,6 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     videoFormat: raw.videoFormat ?? DEFAULT_VIDEO_FORMAT,
     createdAt: raw.createdAt ?? 0,
     updatedAt: raw.updatedAt ?? raw.createdAt ?? 0,
+    plan: Array.isArray(raw.plan) ? raw.plan : [],
   };
 }
