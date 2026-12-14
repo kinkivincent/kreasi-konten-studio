@@ -1,4 +1,5 @@
 import {
+  CalendarDays,
   Clapperboard,
   Film,
   History,
@@ -22,7 +23,8 @@ export type NavPath =
   | "/prompt-video"
   | "/voice-over"
   | "/thumbnail"
-  | "/seo";
+  | "/seo"
+  | "/plan";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -38,6 +40,7 @@ export const productionNav: NavItem[] = [
 
 export const publishNav: NavItem[] = [
   { title: "Thumbnail Creator", url: "/thumbnail", icon: MonitorPlay },
+  { title: "YT Plan", url: "/plan", icon: CalendarDays },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };
