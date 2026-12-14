@@ -165,10 +165,7 @@ function PlanWorkspace() {
             {[...items]
               .sort((a, b) => a.publishDate.localeCompare(b.publishDate))
               .map((item) => (
-                <article
-                  key={item.id}
-                  className="rounded-xl border border-border bg-surface p-4"
-                >
+                <article key={item.id} className="rounded-xl border border-border bg-surface p-4">
                   <div className="flex flex-wrap items-start gap-3">
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{item.title}</p>
