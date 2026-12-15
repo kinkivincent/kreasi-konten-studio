@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { MessageSquareText, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -75,6 +75,12 @@ function CommentWorkspace() {
   const [author, setAuthor] = useState("");
   const [comment, setComment] = useState("");
   const [category, setCategory] = useState<(typeof CATEGORIES)[number]>("question");
+
+  useEffect(() => {
+    setAuthor("");
+    setComment("");
+    setCategory("question");
+  }, [active?.id]);
 
   if (!active) return null;
 
