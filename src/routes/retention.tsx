@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Field, PageHeader, Panel, ProjectWorkspace } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 import type { RetentionAnalysis, RetentionPoint } from "@/lib/studio-types";
+import { parseRetentionCsv } from "@/lib/retention-csv";
 
 export const Route = createFileRoute("/retention")({
   head: () => ({
@@ -171,6 +172,35 @@ function RetentionWorkspace() {
               Reset lembar
             </Button>
           </div>
+
+          <Panel title="Impor kurva dari YouTube Studio">
+            <p className="mb-3 text-sm text-muted-foreground">
+              Unggah CSV ekspor retensi absolut. Sistem membaca kolom waktu dan Absolute audience retention,
+              lalu mengganti titik kurva manual pada proyek ini.
+            </p>
+            <Input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Impor CSV retensi YouTube"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                try {
+                  const imported = parseRetentionCsv(await file.text());
+                  const base = analysis ?? initialAnalysis(active.youtubePackage?.title || active.name);
+                  save({ ...base, durationSec: imported.durationSec, points: imported.points });
+                  toast.success("Berhasil mengimpor " + imported.importedRows + " titik retensi");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "CSV tidak dapat dibaca");
+                } finally {
+                  event.target.value = "";
+                }
+              }}
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Relative audience retention tidak diimpor karena skalanya berbeda dari retensi absolut.
+            </p>
+          </Panel>
 
           <Panel title="Metrik video">
             <div className="grid gap-4 md:grid-cols-2">
