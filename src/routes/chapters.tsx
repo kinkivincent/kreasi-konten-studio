@@ -198,14 +198,16 @@ function ChaptersWorkspace() {
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Struktur memenuhi pemeriksaan dasar: chapter pertama 00:00, minimal tiga bagian, judul terisi, dan jarak minimal 10 detik.
+                Struktur memenuhi pemeriksaan dasar: chapter pertama 00:00, minimal tiga bagian,
+                judul terisi, dan jarak minimal 10 detik.
               </p>
             )}
           </Panel>
 
           <Panel title="Teks chapters untuk deskripsi">
             <p className="mb-3 text-sm text-muted-foreground">
-              Salin dan tempel hasil ini ke deskripsi video panjang. Pastikan timestamp sesuai dengan hasil akhir video.
+              Salin dan tempel hasil ini ke deskripsi video panjang. Pastikan timestamp sesuai
+              dengan hasil akhir video.
             </p>
             <pre className="overflow-x-auto whitespace-pre-wrap rounded-lg bg-surface p-3 text-sm">
               {output}
@@ -234,7 +236,9 @@ function ChaptersWorkspace() {
       )}
       <Panel title="Catatan penggunaan">
         <p className="text-sm text-muted-foreground">
-          Chapters umumnya digunakan pada video panjang, bukan Shorts. Timestamp dan judul tetap harus dicocokkan dengan timeline final; modul ini tidak membaca durasi media atau menulis deskripsi langsung ke YouTube.
+          Chapters umumnya digunakan pada video panjang, bukan Shorts. Timestamp dan judul tetap
+          harus dicocokkan dengan timeline final; modul ini tidak membaca durasi media atau menulis
+          deskripsi langsung ke YouTube.
         </p>
       </Panel>
     </div>
