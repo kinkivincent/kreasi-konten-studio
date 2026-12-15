@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Package, Save } from "lucide-react";
 import { toast } from "sonner";
@@ -85,6 +85,17 @@ function initialPackage(active: ReturnType<typeof useStudio>["active"]): Youtube
 function PackageWorkspace() {
   const { active, updateActive } = useStudio();
   const [pack, setPack] = useState<YoutubePackage>(() => initialPackage(active));
+
+  useEffect(() => {
+    setPack(initialPackage(active));
+  }, [
+    active?.id,
+    active?.youtubePackage,
+    active?.seo,
+    active?.script,
+    active?.selectedIdea,
+    active?.nicheKey,
+  ]);
 
   if (!active) return null;
 
