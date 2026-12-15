@@ -285,14 +285,16 @@ export const scriptInput = z.object({
   format: text(60),
   style: text(100),
   notes: text(1000),
-  creatorVoiceProfile: z.object({
-    tone: text(160),
-    pacing: text(160),
-    vocabulary: text(240),
-    signaturePhrases: text(240),
-    avoidWords: text(240),
-    ctaStyle: text(160),
-    }).optional(),
+  creatorVoiceProfile: z
+    .object({
+      tone: text(160),
+      pacing: text(160),
+      vocabulary: text(240),
+      signaturePhrases: text(240),
+      avoidWords: text(240),
+      ctaStyle: text(160),
+    })
+    .optional(),
 });
 
 const sceneRef = z.object({
