@@ -52,7 +52,7 @@ export function lintTitleThumbnail(title: string, thumbnailText: string): Packag
 export type HookCandidate = { formula: string; hook: string; score: HookScore };
 
 function cleanHookPhrase(value: string): string {
-  return value.replace(/^[\\s“”\"'`]+|[\\s“”\"'`]+$/g, "").replace(/[.!?]+$/g, "").trim();
+  return value.replace(/^[\s“”\"'`]+|[\s“”\"'`]+$/g, "").replace(/[.!?]+$/g, "").trim();
 }
 
 /** Five deterministic editorial directions based only on the selected idea's wording. */
