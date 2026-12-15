@@ -84,7 +84,8 @@ function ChaptersWorkspace() {
       {!data ? (
         <Panel title="Mulai susun chapters">
           <p className="mb-4 text-sm text-muted-foreground">
-            Modul ini ditujukan untuk video panjang. Chapter pertama dimulai dari 00:00, minimal tiga chapter, dan jarak antarchapter minimal 10 detik.
+            Modul ini ditujukan untuk video panjang. Chapter pertama dimulai dari 00:00, minimal
+            tiga chapter, dan jarak antarchapter minimal 10 detik.
           </p>
           <Button
             variant="hero"
