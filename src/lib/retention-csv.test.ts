@@ -28,9 +28,23 @@ describe("parseRetentionCsv", () => {
     ).toThrow(/Absolute audience retention/);
   });
 
+  it("rejects ambiguous generic retention headers", () => {
+    expect(() =>
+      parseRetentionCsv("time,retention\n0:00,100\n0:10,80"),
+    ).toThrow(/header persis/);
+  });
+
+  it("rejects malformed minute and second fields", () => {
+    expect(() =>
+      parseRetentionCsv(
+        "Elapsed video time,Absolute audience retention\n0:75,100\n1:60:00,80",
+      ),
+    ).toThrow(/Tidak cukup baris valid/);
+  });
+
   it("skips invalid rows and deduplicates timestamps", () => {
     const result = parseRetentionCsv(
-      "time,retention\n0:00,100\n0:10,80\n0:10,75\ninvalid,50\n0:20,60",
+      "Elapsed video time,Absolute audience retention\n0:00,100\n0:10,80\n0:10,75\ninvalid,50\n0:20,60",
     );
     expect(result.points).toHaveLength(3);
     expect(result.points[1].retentionPercent).toBe(75);
