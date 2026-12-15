@@ -6,6 +6,9 @@ const clamp = (n: number) => Math.max(0, Math.min(5, n));
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean);
 export function scoreHook(input: string): HookScore {
   const hook = input.trim();
+  if (!hook) {
+    return { total: 0, dimensions: { clarity: 0, curiosity: 0, specificity: 0, stakes: 0, immediacy: 0 }, strengths: [], improvements: ["Kejelasan", "Rasa penasaran", "Kekonkretan", "Taruhan/emosi", "Kecepatan masuk ke inti"], label: "perlu diperbaiki" };
+  }
   const tokens = words(hook);
   const lower = hook.toLocaleLowerCase("id");
   const hasConcreteDetail = /\d|\b(kali|detik|menit|hari|rupiah|rp|kg|gram|meter|pertama|terakhir)\b/i.test(hook);
