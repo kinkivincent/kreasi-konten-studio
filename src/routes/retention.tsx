@@ -4,12 +4,7 @@ import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  Field,
-  PageHeader,
-  Panel,
-  ProjectWorkspace,
-} from "@/components/studio/workspace";
+import { Field, PageHeader, Panel, ProjectWorkspace } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 import type { RetentionAnalysis, RetentionPoint } from "@/lib/studio-types";
 
@@ -148,7 +143,8 @@ function RetentionWorkspace() {
       {!analysis ? (
         <Panel title="Mulai analisis retensi">
           <p className="mb-4 text-sm text-muted-foreground">
-            Buat lembar analisis untuk proyek ini. Anda dapat mengisi metrik dan titik kurva berdasarkan laporan YouTube Analytics.
+            Buat lembar analisis untuk proyek ini. Anda dapat mengisi metrik dan titik kurva
+            berdasarkan laporan YouTube Analytics.
           </p>
           <Button
             variant="hero"
@@ -163,9 +159,7 @@ function RetentionWorkspace() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <Badge variant="outline">
-              Data manual · belum terhubung ke YouTube Analytics
-            </Badge>
+            <Badge variant="outline">Data manual · belum terhubung ke YouTube Analytics</Badge>
             <Button
               variant="outline"
               size="sm"
@@ -234,7 +228,8 @@ function RetentionWorkspace() {
               </Field>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Salin angka dari YouTube Studio → Analytics → Engagement. Untuk Shorts, gunakan metrik retensi yang tersedia pada laporan video.
+              Salin angka dari YouTube Studio → Analytics → Engagement. Untuk Shorts, gunakan
+              metrik retensi yang tersedia pada laporan video.
             </p>
           </Panel>
 
@@ -243,7 +238,8 @@ function RetentionWorkspace() {
             aside={<Badge variant="outline">{points.length} titik data</Badge>}
           >
             <p className="mb-4 text-sm text-muted-foreground">
-              Masukkan waktu dan persentase penonton yang masih bertahan pada titik tersebut. Data diurutkan otomatis berdasarkan waktu.
+              Masukkan waktu dan persentase penonton yang masih bertahan pada titik tersebut. Data
+              diurutkan otomatis berdasarkan waktu.
             </p>
             <div className="space-y-3">
               {points.map((point, index) => (
@@ -369,7 +365,9 @@ function RetentionWorkspace() {
       )}
       <Panel title="Status integrasi">
         <p className="text-sm text-muted-foreground">
-          Data pada modul ini dimasukkan manual dan disimpan pada proyek di browser ini. Pengambilan metrik otomatis, sinkronisasi channel, dan perbandingan langsung antarvideo memerlukan koneksi YouTube OAuth serta YouTube Analytics API; belum diaktifkan.
+          Data pada modul ini dimasukkan manual dan disimpan pada proyek di browser ini. Pengambilan
+          metrik otomatis, sinkronisasi channel, dan perbandingan langsung antarvideo memerlukan
+          koneksi YouTube OAuth serta YouTube Analytics API; belum diaktifkan.
         </p>
       </Panel>
     </div>
