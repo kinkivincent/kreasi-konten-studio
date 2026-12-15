@@ -73,7 +73,7 @@ const STYLES = [
 ] as const;
 
 function SceneWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [scriptText, setScriptText] = useState(active?.script ? scriptToText(active.script) : "");
   const [count, setCount] = useState<Count>("0");
   const [style, setStyle] = useState<(typeof STYLES)[number]>(
@@ -92,7 +92,7 @@ function SceneWorkspace() {
       targetDurationSec: active.targetDurationSec,
       visualStyle: style,
     });
-    if (res) updateActive({ scenes: res.scenes, scenesReview: res.review });
+    if (res) updateProject(active.id, { scenes: res.scenes, scenesReview: res.review });
   };
   const setScene = (i: number, patch: Partial<Scene>) =>
     updateActive((p) => ({ scenes: p.scenes.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
