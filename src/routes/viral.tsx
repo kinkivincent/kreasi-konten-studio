@@ -4,12 +4,7 @@ import { Flame, Search, Sparkles } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import {
-  EmptyResult,
-  PageHeader,
-  Panel,
-  ProjectWorkspace,
-} from "@/components/studio/workspace";
+import { EmptyResult, PageHeader, Panel, ProjectWorkspace } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 
 export const Route = createFileRoute("/viral")({
@@ -52,18 +47,12 @@ function ViralWorkspace() {
           value.toLowerCase().includes(searchTerm),
         ),
     )
-    .sort((a, b) =>
-      sort === "score"
-        ? b.viralScore - a.viralScore
-        : ideas.indexOf(a) - ideas.indexOf(b),
-    );
+    .sort((a, b) => sort === "score" ? b.viralScore - a.viralScore : ideas.indexOf(a) - ideas.indexOf(b));
   const top = filtered[0];
   const average = ideas.length
     ? ideas.reduce((sum, idea) => sum + idea.viralScore, 0) / ideas.length
     : 0;
-  const highest = ideas.length
-    ? Math.max(...ideas.map((idea) => idea.viralScore))
-    : "—";
+  const highest = ideas.length ? Math.max(...ideas.map((idea) => idea.viralScore)) : "—";
 
   return (
     <div className="space-y-6">
@@ -125,9 +114,7 @@ function ViralWorkspace() {
                 <div className="min-w-0 flex-1">
                   <div className="mb-2 flex flex-wrap gap-2">
                     <Badge variant="outline">#{index + 1}</Badge>
-                    {idea.theme && (
-                      <Badge variant="secondary">{idea.theme}</Badge>
-                    )}
+                    {idea.theme && <Badge variant="secondary">{idea.theme}</Badge>}
                     <Badge variant="outline">{idea.format}</Badge>
                   </div>
                   <h3 className="font-semibold">{idea.title}</h3>
@@ -143,19 +130,13 @@ function ViralWorkspace() {
               <blockquote className="mt-3 border-l-2 border-primary pl-3 text-sm italic">
                 {idea.hook}
               </blockquote>
-              <p className="mt-3 text-sm text-muted-foreground">
-                {idea.premise || idea.angle}
-              </p>
+              <p className="mt-3 text-sm text-muted-foreground">{idea.premise || idea.angle}</p>
               {idea.reason && (
                 <p className="mt-2 text-xs text-muted-foreground">
                   Alasan penilaian: {idea.reason}
                 </p>
               )}
-              {active.selectedIdea?.title === idea.title && (
-                <Badge className="mt-3" variant="default">
-                  Ide terpilih
-                </Badge>
-              )}
+              {active.selectedIdea?.title === idea.title && <Badge className="mt-3" variant="default">Ide terpilih</Badge>}
             </article>
           ))}
         </div>
@@ -172,8 +153,8 @@ function ViralWorkspace() {
         </Button>
       </Panel>
       <p className="text-xs text-muted-foreground">
-        Catatan: skor viral berasal dari penilaian AI pada saat ide dibuat. Modul ini
-        tidak mengambil tren real-time dari YouTube atau platform sosial.
+        Catatan: skor viral berasal dari penilaian AI pada saat ide dibuat. Modul ini tidak
+        mengambil tren real-time dari YouTube atau platform sosial.
       </p>
     </div>
   );
