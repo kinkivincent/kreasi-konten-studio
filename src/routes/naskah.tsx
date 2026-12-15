@@ -103,6 +103,14 @@ function ScriptWorkspace() {
       format: active.videoFormat,
       style,
       notes,
+      creatorVoiceProfile: active.creatorVoiceProfile ?? {
+        tone: "",
+        pacing: "",
+        vocabulary: "",
+        signaturePhrases: "",
+        avoidWords: "",
+        ctaStyle: "",
+      },
     });
     if (res) updateActive({ script: res });
   };
