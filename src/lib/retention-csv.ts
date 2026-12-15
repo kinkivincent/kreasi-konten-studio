@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import type { RetentionPoint } from "./studio-types";
 
 export type RetentionCsvResult = {
