@@ -1,6 +1,6 @@
 /* eslint-disable prettier/prettier */
 import { describe, expect, it } from "vitest";
-import { lintTitleThumbnail, scoreHook } from "./content-quality";
+import { generateHookCandidates, lintTitleThumbnail, scoreHook } from "./content-quality";
 describe("scoreHook", () => {
   it("returns a bounded, explainable heuristic score", () => {
     const result = scoreHook("Jangan pergi! Anak kucing ini terjebak selama 3 jam?");
@@ -23,5 +23,21 @@ describe("lintTitleThumbnail", () => {
   });
   it("warns about long title", () => {
     expect(lintTitleThumbnail("Judul video yang sengaja dibuat sangat panjang untuk menguji apakah sistem memberi peringatan dengan benar", "Wow").some((item) => item.code === "title-long")).toBe(true);
+  });
+});
+
+describe("generateHookCandidates", () => {
+  it("returns five distinct scored directions from the selected idea", () => {
+    const candidates = generateHookCandidates(
+      "Anak kucing menyelamatkan burung kecil",
+      "Jangan tinggalkan aku!",
+    );
+    expect(candidates).toHaveLength(5);
+    expect(new Set(candidates.map((item) => item.hook)).size).toBe(5);
+    expect(candidates.every((item) => item.score.total >= 0 && item.score.total <= 100)).toBe(true);
+  });
+
+  it("returns no candidates when the idea has no usable text", () => {
+    expect(generateHookCandidates("", "   ")).toEqual([]);
   });
 });
