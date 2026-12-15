@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { describe, expect, it } from "vitest";
 import { lintTitleThumbnail, scoreHook } from "./content-quality";
 describe("scoreHook", () => {
