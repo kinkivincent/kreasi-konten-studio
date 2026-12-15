@@ -127,7 +127,11 @@ function CommentWorkspace() {
       <Panel title="Tambahkan komentar">
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Nama akun penonton (opsional)">
-            <Input value={author} onChange={(event) => setAuthor(event.target.value)} placeholder="Nama akun" />
+            <Input
+              value={author}
+              onChange={(event) => setAuthor(event.target.value)}
+              placeholder="Nama akun"
+            />
           </Field>
           <Field label="Kategori komentar">
             <SimpleSelect
@@ -152,7 +156,10 @@ function CommentWorkspace() {
         </Button>
       </Panel>
 
-      <Panel title="Daftar komentar" aside={<Badge variant="outline">{comments.length} item</Badge>}>
+      <Panel
+        title="Daftar komentar"
+        aside={<Badge variant="outline">{comments.length} item</Badge>}
+      >
         {comments.length ? (
           <div className="space-y-4">
             {comments.map((item) => (
@@ -209,9 +216,7 @@ function CommentWorkspace() {
                     >
                       Buat draf balasan
                     </Button>
-                    {item.replyDraft && (
-                      <CopyButton text={item.replyDraft} label="Salin balasan" />
-                    )}
+                    {item.replyDraft && <CopyButton text={item.replyDraft} label="Salin balasan" />}
                   </div>
                 </div>
               </article>
@@ -226,7 +231,9 @@ function CommentWorkspace() {
 
       <Panel title="Status integrasi">
         <p className="text-sm text-muted-foreground">
-          Modul ini menyimpan komentar yang Anda masukkan dan membantu menyiapkan draf balasan untuk disalin ke YouTube Studio. Pengambilan komentar, moderasi, dan pengiriman balasan otomatis belum terhubung; itu memerlukan OAuth serta YouTube Data API.
+          Modul ini menyimpan komentar yang Anda masukkan dan membantu menyiapkan draf balasan untuk
+          disalin ke YouTube Studio. Pengambilan komentar, moderasi, dan pengiriman balasan otomatis
+          belum terhubung; itu memerlukan OAuth serta YouTube Data API.
         </p>
       </Panel>
     </div>
