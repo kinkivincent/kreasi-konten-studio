@@ -147,7 +147,32 @@ function RetentionWorkspace() {
           <p className="mb-4 text-sm text-muted-foreground">
             Buat lembar analisis untuk proyek ini. Anda dapat mengisi metrik dan titik kurva
             berdasarkan laporan YouTube Analytics.
-          </p>
+          </p>          <div className="mb-4 space-y-2">
+            <p className="text-sm font-medium">Atau impor CSV retensi absolut langsung</p>
+            <Input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Impor CSV retensi YouTube"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                try {
+                  const imported = parseRetentionCsv(await file.text());
+                  save({
+                    ...initialAnalysis(active.youtubePackage?.title || active.name),
+                    durationSec: imported.durationSec,
+                    points: imported.points,
+                  });
+                  toast.success("Berhasil mengimpor " + imported.importedRows + " titik retensi");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "CSV tidak dapat dibaca");
+                } finally {
+                  event.target.value = "";
+                }
+              }}
+            />
+            <p className="text-xs text-muted-foreground">Wajib memiliki kolom "Absolute audience retention". Impor akan membuat lembar analisis baru.</p>
+          </div>
           <Button
             variant="hero"
             onClick={() => {
@@ -297,8 +322,7 @@ function RetentionWorkspace() {
                   <Field label="Retensi (%)">
                     <Input
                       type="number"
-                      min="0"
-                      max="100"
+                      min="0"                      max="100"
                       step="0.1"
                       value={point.retentionPercent}
                       onChange={(event) =>
