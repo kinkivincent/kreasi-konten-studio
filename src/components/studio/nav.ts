@@ -1,6 +1,7 @@
 import {
   CalendarDays,
   Package,
+  Scissors,
   Clapperboard,
   Film,
   History,
@@ -26,7 +27,8 @@ export type NavPath =
   | "/thumbnail"
   | "/seo"
   | "/plan"
-  | "/package";
+  | "/package"
+  | "/edit";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -44,6 +46,7 @@ export const publishNav: NavItem[] = [
   { title: "Thumbnail Creator", url: "/thumbnail", icon: MonitorPlay },
   { title: "YT Plan", url: "/plan", icon: CalendarDays },
   { title: "YT Package", url: "/package", icon: Package },
+  { title: "YT Edit", url: "/edit", icon: Scissors },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };
