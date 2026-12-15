@@ -3,6 +3,7 @@ import {
   Package,
   Scissors,
   LineChart,
+  ClipboardCheck,
   Clapperboard,
   Film,
   History,
@@ -30,7 +31,8 @@ export type NavPath =
   | "/plan"
   | "/package"
   | "/edit"
-  | "/retention";
+  | "/retention"
+  | "/audit";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -50,6 +52,7 @@ export const publishNav: NavItem[] = [
   { title: "YT Package", url: "/package", icon: Package },
   { title: "YT Edit", url: "/edit", icon: Scissors },
   { title: "YT Retention", url: "/retention", icon: LineChart },
+  { title: "YT Audit", url: "/audit", icon: ClipboardCheck },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };
