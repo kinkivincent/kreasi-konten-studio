@@ -292,7 +292,7 @@ export const scriptInput = z.object({
     signaturePhrases: text(240),
     avoidWords: text(240),
     ctaStyle: text(160),
-  }).optional(),
+    }).optional(),
 });
 
 const sceneRef = z.object({
