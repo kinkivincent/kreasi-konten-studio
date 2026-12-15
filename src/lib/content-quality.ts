@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 export type HookDimension = "clarity" | "curiosity" | "specificity" | "stakes" | "immediacy";
 export type HookScore = { total: number; dimensions: Record<HookDimension, number>; strengths: string[]; improvements: string[]; label: "kuat" | "cukup" | "perlu diperbaiki" };
 const DIMENSIONS: HookDimension[] = ["clarity", "curiosity", "specificity", "stakes", "immediacy"];
