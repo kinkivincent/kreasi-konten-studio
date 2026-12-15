@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Scissors, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -61,6 +61,8 @@ function makeClip(scene: { number: number; durationSec: number; narration: strin
 function EditWorkspace() {
   const { active, updateActive } = useStudio();
   const [transcriptResult, setTranscriptResult] = useState<TranscriptEditResult | null>(null);
+  const activeIdRef = useRef(active?.id);
+  activeIdRef.current = active?.id;
 
   useEffect(() => {
     setTranscriptResult(null);
@@ -180,8 +182,14 @@ function EditWorkspace() {
           onChange={async (event) => {
             const file = event.target.files?.[0];
             if (!file) return;
+            const projectId = active.id;
             try {
-              const parsed = parseTranscriptCaptions(await file.text());
+              const fileText = await file.text();
+              if (activeIdRef.current !== projectId) {
+                toast.error("Proyek aktif berubah. Impor transkrip dibatalkan agar data tidak tertukar.");
+                return;
+              }
+              const parsed = parseTranscriptCaptions(fileText);
               setTranscriptResult(parsed);
               toast.success("Transkrip dibaca: " + parsed.cues.length + " cue, " + parsed.suggestions.length + " kandidat edit");
             } catch (error) {
