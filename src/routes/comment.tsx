@@ -133,7 +133,7 @@ function CommentWorkspace() {
             <SimpleSelect
               value={category}
               onChange={(value) => setCategory(value as (typeof CATEGORIES)[number])}
-              options={CATEGORIES.map((value) => `${value} — ${CATEGORY_LABELS[value]}`)}
+              options={CATEGORIES.map((value) => ({ value, label: CATEGORY_LABELS[value] }))}
               ariaLabel="Kategori komentar"
             />
           </Field>
@@ -192,7 +192,7 @@ function CommentWorkspace() {
                         onChange={(value) =>
                           updateComment(item.id, { status: value as YoutubeCommentStatus })
                         }
-                        options={STATUSES.map((value) => `${value} — ${STATUS_LABELS[value]}`)}
+                        options={STATUSES.map((value) => ({ value, label: STATUS_LABELS[value] }))}
                         ariaLabel="Status komentar"
                       />
                     </Field>
