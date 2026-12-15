@@ -157,13 +157,13 @@ function ShortsWorkspace() {
       {sceneDuration > 0 &&
         Math.abs(sceneDuration - active.targetDurationSec) >
           Math.max(5, active.targetDurationSec * 0.2) && (
-            <Panel title="Periksa durasi adegan">
+          <Panel title="Periksa durasi adegan">
             <p className="text-sm text-muted-foreground">
               Total durasi breakdown berbeda cukup jauh dari durasi target. Sesuaikan timing adegan
               sebelum produksi.
             </p>
           </Panel>
-          )}
+        )}
 
       <Panel title="Ekspor laporan preflight">
         <p className="mb-3 text-sm text-muted-foreground">
