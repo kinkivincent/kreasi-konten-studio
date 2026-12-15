@@ -15,6 +15,7 @@ import {
 } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 import type { YoutubePackage } from "@/lib/studio-types";
+import { lintTitleThumbnail } from "@/lib/content-quality";
 
 export const Route = createFileRoute("/package")({
   head: () => ({
@@ -90,6 +91,8 @@ function PackageWorkspace() {
     setPack((current) => ({ ...current, ...patch }));
   const tagsText = pack.tags.join(", ");
   const hashtagsText = pack.hashtags.join(" ");
+  const thumbnailCopy = active.thumbnails[0]?.headline ?? "";
+  const packageChecks = lintTitleThumbnail(pack.title, thumbnailCopy);
   const fullPackage = [
     `Title: ${pack.title}`,
     `Category: ${pack.category}`,
@@ -219,6 +222,18 @@ function PackageWorkspace() {
         </div>
 
         <div className="space-y-6">
+          <Panel title="Pemeriksaan judul & thumbnail">
+            <p className="mb-3 text-xs text-muted-foreground">Thumbnail memakai headline konsep pertama yang tersimpan. Pemeriksaan ini bersifat editorial, bukan prediksi CTR.</p>
+            <p className="mb-3 text-sm"><span className="font-medium">Teks thumbnail:</span> {thumbnailCopy || "Belum ada konsep thumbnail"}</p>
+            <div className="space-y-2">
+              {packageChecks.map((check) => (
+                <div key={check.code} className="flex gap-2 text-sm">
+                  <span aria-hidden="true">{check.severity === "error" ? "⛔" : check.severity === "warning" ? "⚠️" : "✓"}</span>
+                  <span>{check.message}</span>
+                </div>
+              ))}
+            </div>
+          </Panel>
           <Panel title="Pengaturan publikasi">
             <div className="space-y-4">
               <Field label="Kategori">
