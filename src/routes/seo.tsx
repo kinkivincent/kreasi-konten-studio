@@ -51,7 +51,7 @@ export const Route = createFileRoute("/seo")({
 });
 
 function SeoWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [title, setTitle] = useState(active?.script?.title ?? active?.selectedIdea?.title ?? "");
   const [summary, setSummary] = useState(
     active?.script
@@ -65,7 +65,7 @@ function SeoWorkspace() {
 
   const generate = async () => {
     const res = await run({ niche: nicheOf(active), title, summary, keyword });
-    if (res) updateActive({ seo: res });
+    if (res) updateProject(active.id, { seo: res });
   };
 
   return (
