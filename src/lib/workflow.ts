@@ -90,6 +90,7 @@ export function emptyProject(
     youtubePackage: null,
     editPlan: null,
     retentionAnalysis: null,
+    youtubeAudit: null,
   };
 }
 
@@ -112,5 +113,6 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     youtubePackage: raw.youtubePackage ?? null,
     editPlan: raw.editPlan ?? null,
     retentionAnalysis: raw.retentionAnalysis ?? null,
+    youtubeAudit: raw.youtubeAudit ?? null,
   };
 }
