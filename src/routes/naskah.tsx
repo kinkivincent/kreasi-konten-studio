@@ -96,6 +96,8 @@ function ScriptWorkspace() {
 
   const generate = async () => {
     if (!idea) return;
+    const voiceProfile = active.creatorVoiceProfile;
+    const hasVoiceProfile = voiceProfile && Object.values(voiceProfile).some((value) => value.trim().length > 0);
     const res = await run({
       niche: nicheOf(active),
       idea: ideaForAi(idea),
@@ -103,14 +105,7 @@ function ScriptWorkspace() {
       format: active.videoFormat,
       style,
       notes,
-      creatorVoiceProfile: active.creatorVoiceProfile ?? {
-        tone: "",
-        pacing: "",
-        vocabulary: "",
-        signaturePhrases: "",
-        avoidWords: "",
-        ctaStyle: "",
-      },
+      creatorVoiceProfile: hasVoiceProfile ? voiceProfile : undefined,
     });
     if (res) updateActive({ script: res });
   };
