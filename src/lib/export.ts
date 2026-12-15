@@ -74,6 +74,16 @@ export function projectToMarkdown(p: Project): string {
     for (const t of p.thumbnails) out.push(`- **${t.headline}** ${t.subtext} — ${t.composition}`);
     out.push("");
   }
+  if (p.plan?.length) {
+    out.push("## Rencana Konten");
+    for (const item of p.plan) {
+      out.push(
+        `- ${item.publishDate} · ${item.title} · ${item.format} · ${item.status}`,
+        ...(item.notes ? [`  Catatan: ${item.notes}`] : []),
+      );
+    }
+    out.push("");
+  }
   if (p.seo) {
     out.push(
       "## SEO",

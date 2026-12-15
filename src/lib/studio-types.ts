@@ -99,6 +99,16 @@ export type Seo = {
   pinnedComment: string;
 };
 
+export type PlanStatus = "draft" | "in-progress" | "ready" | "published";
+export type PlanItem = {
+  id: string;
+  title: string;
+  publishDate: string;
+  format: string;
+  status: PlanStatus;
+  notes: string;
+};
+
 export type Project = {
   id: string;
   name: string;
@@ -121,6 +131,8 @@ export type Project = {
   voiceOver: VoiceOver | null;
   thumbnails: ThumbnailConcept[];
   seo: Seo | null;
+  /** Optional for backward compatibility with projects saved before the planning module. */
+  plan?: PlanItem[];
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };
