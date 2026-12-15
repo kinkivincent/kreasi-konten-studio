@@ -143,7 +143,10 @@ export function projectToMarkdown(p: Project): string {
       "## Audit Kualitas Video",
       `Video: ${audit.videoTitle} · Tanggal audit: ${audit.auditDate}`,
       `Skor: ${maxScore ? ((score / maxScore) * 100).toFixed(1) : "0"}%`,
-      ...audit.items.map((item) => `- [${item.score}/5] ${item.category} — ${item.title}${item.note ? `: ${item.note}` : ""}`),
+      ...audit.items.map(
+        (item) =>
+          `- [${item.score}/5] ${item.category} — ${item.title}${item.note ? `: ${item.note}` : ""}`,
+      ),
       "",
     );
   }
