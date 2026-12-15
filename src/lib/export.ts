@@ -115,7 +115,9 @@ export function projectToMarkdown(p: Project): string {
           scene ? `  Visual: ${scene.visual}` : "",
           clip.subtitle ? `  Subtitle: ${clip.subtitle}` : "",
           clip.audioNote ? `  Audio: ${clip.audioNote}` : "",
-        ].filter(Boolean).join("\n");
+        ]
+          .filter(Boolean)
+          .join("\n");
       }),
       "",
     );
