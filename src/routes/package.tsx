@@ -61,24 +61,17 @@ const VISIBILITIES = [
   { value: "public", label: "Public" },
 ] as const;
 
-function initialPackage(
-  active: ReturnType<typeof useStudio>["active"],
-): YoutubePackage {
+function initialPackage(active: ReturnType<typeof useStudio>["active"]): YoutubePackage {
   const seo = active?.seo;
 
   return (
     active?.youtubePackage ?? {
-      title:
-        seo?.titles[0] ??
-        active?.script?.title ??
-        active?.selectedIdea?.title ??
-        "",
+      title: seo?.titles[0] ?? active?.script?.title ?? active?.selectedIdea?.title ?? "",
       description: seo?.description ?? "",
       tags: seo?.tags ?? [],
       hashtags: seo?.hashtags ?? [],
       pinnedComment: seo?.pinnedComment ?? "",
-      category:
-        active?.nicheKey === "mukbang" ? "Food & Drink" : "Film & Animation",
+      category: active?.nicheKey === "mukbang" ? "Food & Drink" : "Film & Animation",
       language: "Indonesian",
       audience: "not-set",
       visibility: "private",
@@ -89,9 +82,7 @@ function initialPackage(
 
 function PackageWorkspace() {
   const { active, updateActive } = useStudio();
-  const [pack, setPack] = useState<YoutubePackage>(() =>
-    initialPackage(active),
-  );
+  const [pack, setPack] = useState<YoutubePackage>(() => initialPackage(active));
 
   if (!active) return null;
 
@@ -206,10 +197,7 @@ function PackageWorkspace() {
             {active.thumbnails.length ? (
               <div className="space-y-3">
                 {active.thumbnails.map((thumb, index) => (
-                  <div
-                    key={index}
-                    className="rounded-lg border border-border bg-surface p-3"
-                  >
+                  <div key={index} className="rounded-lg border border-border bg-surface p-3">
                     <p className="font-semibold">{thumb.headline}</p>
                     <p className="text-xs text-muted-foreground">
                       {thumb.subtext} · {thumb.composition}
@@ -218,14 +206,13 @@ function PackageWorkspace() {
                   </div>
                 ))}
                 <p className="text-xs text-muted-foreground">
-                  Pilih dan unduh aset PNG melalui Thumbnail Creator. Konsep ini
-                  belum otomatis menjadi file gambar.
+                  Pilih dan unduh aset PNG melalui Thumbnail Creator. Konsep ini belum otomatis
+                  menjadi file gambar.
                 </p>
               </div>
             ) : (
               <p className="text-sm text-muted-foreground">
-                Belum ada konsep thumbnail. Buat melalui Thumbnail Creator
-                terlebih dahulu.
+                Belum ada konsep thumbnail. Buat melalui Thumbnail Creator terlebih dahulu.
               </p>
             )}
           </Panel>
@@ -275,9 +262,9 @@ function PackageWorkspace() {
           </Panel>
           <Panel title="Status integrasi">
             <p className="text-sm text-muted-foreground">
-              Paket ini disiapkan untuk diunggah manual ke YouTube Studio.
-              Koneksi YouTube OAuth dan publikasi otomatis belum tersedia, jadi
-              aplikasi tidak akan mengklaim video sudah terunggah.
+              Paket ini disiapkan untuk diunggah manual ke YouTube Studio. Koneksi YouTube OAuth dan
+              publikasi otomatis belum tersedia, jadi aplikasi tidak akan mengklaim video sudah
+              terunggah.
             </p>
           </Panel>
         </div>
