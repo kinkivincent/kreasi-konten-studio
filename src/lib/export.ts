@@ -122,6 +122,19 @@ export function projectToMarkdown(p: Project): string {
       "",
     );
   }
+  if (p.retentionAnalysis) {
+    const retention = p.retentionAnalysis;
+    out.push(
+      "## Analisis Retensi Penonton",
+      `Video: ${retention.videoTitle || p.name}`,
+      `Views: ${retention.views} · Durasi: ${retention.durationSec}s · Rata-rata ditonton: ${retention.averageViewDurationSec}s (${retention.averagePercentageViewed}%)`,
+      ...retention.points.map(
+        (point) =>
+          `- ${point.timeSec}s: ${point.retentionPercent}%${point.note ? ` — ${point.note}` : ""}`,
+      ),
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",

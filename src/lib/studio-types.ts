@@ -127,6 +127,20 @@ export type EditPlan = {
   frameRate: "24" | "25" | "30" | "60";
 };
 
+export type RetentionPoint = {
+  timeSec: number;
+  retentionPercent: number;
+  note: string;
+};
+export type RetentionAnalysis = {
+  videoTitle: string;
+  durationSec: number;
+  views: number;
+  averageViewDurationSec: number;
+  averagePercentageViewed: number;
+  points: RetentionPoint[];
+};
+
 export type PlanStatus = "draft" | "in-progress" | "ready" | "published";
 export type PlanItem = {
   id: string;
@@ -165,6 +179,8 @@ export type Project = {
   youtubePackage?: YoutubePackage | null;
   /** Editable clip decisions; does not represent a rendered video file. */
   editPlan?: EditPlan | null;
+  /** Manually entered YouTube Analytics retention data; no live API connection implied. */
+  retentionAnalysis?: RetentionAnalysis | null;
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };
