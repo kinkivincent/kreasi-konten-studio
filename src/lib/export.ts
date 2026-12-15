@@ -135,6 +135,18 @@ export function projectToMarkdown(p: Project): string {
       "",
     );
   }
+  if (p.youtubeAudit) {
+    const audit = p.youtubeAudit;
+    const score = audit.items.reduce((sum, item) => sum + item.score * item.weight, 0);
+    const maxScore = audit.items.reduce((sum, item) => sum + 5 * item.weight, 0);
+    out.push(
+      "## Audit Kualitas Video",
+      `Video: ${audit.videoTitle} · Tanggal audit: ${audit.auditDate}`,
+      `Skor: ${maxScore ? ((score / maxScore) * 100).toFixed(1) : "0"}%`,
+      ...audit.items.map((item) => `- [${item.score}/5] ${item.category} — ${item.title}${item.note ? `: ${item.note}` : ""}`),
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",
