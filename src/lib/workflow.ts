@@ -89,6 +89,7 @@ export function emptyProject(
     plan: [],
     youtubePackage: null,
     editPlan: null,
+    retentionAnalysis: null,
   };
 }
 
@@ -110,5 +111,6 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     plan: Array.isArray(raw.plan) ? raw.plan : [],
     youtubePackage: raw.youtubePackage ?? null,
     editPlan: raw.editPlan ?? null,
+    retentionAnalysis: raw.retentionAnalysis ?? null,
   };
 }
