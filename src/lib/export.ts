@@ -1,4 +1,5 @@
 import { NICHES } from "./niches";
+import { formatChapterTimestamp } from "./chapters";
 import type { Project } from "./studio-types";
 import { scriptToText } from "./studio-types";
 
@@ -170,7 +171,9 @@ export function projectToMarkdown(p: Project): string {
     out.push(
       "## YouTube Chapters",
       `Video: ${p.youtubeChapters.videoTitle}`,
-      ...p.youtubeChapters.chapters.map((chapter) => `- ${chapter.startSec}s — ${chapter.title}`),
+      ...p.youtubeChapters.chapters.map(
+        (chapter) => `${formatChapterTimestamp(chapter.startSec)} ${chapter.title}`,
+      ),
       "",
     );
   }
