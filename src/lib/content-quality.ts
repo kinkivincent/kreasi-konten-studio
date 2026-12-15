@@ -48,4 +48,31 @@ export function lintTitleThumbnail(title: string, thumbnailText: string): Packag
   if (cleanTitle && /\b(viral|terbaik|menarik|wajib tahu|kamu harus tahu)\b/i.test(cleanTitle) && normalize(cleanTitle).length < 5) result.push({ severity: "warning", code: "vague-title", message: "Judul berpotensi terlalu umum. Tambahkan objek, konflik, hasil, atau detail yang spesifik." });
   return result;
 }
-\nexport type HookCandidate = { formula: string; hook: string; score: HookScore };\n\nfunction cleanHookPhrase(value: string): string {\n  return value.replace(/^[\\s“”\"'`]+|[\\s“”\"'`]+$/g, "").replace(/[.!?]+$/g, "").trim();\n}\n\n/** Five deterministic editorial directions based only on the selected idea's wording. */\nexport function generateHookCandidates(title: string, originalHook: string): HookCandidate[] {\n  const subject = cleanHookPhrase(title) || cleanHookPhrase(originalHook);\n  if (!subject) return [];\n  const original = cleanHookPhrase(originalHook);\n  const lowerSubject = subject.toLocaleLowerCase("id");\n  const candidates = [\n    { formula: "Curiosity gap", hook: `Apa yang sebenarnya terjadi pada ${lowerSubject}?` },\n    { formula: "Stakes / emotional tension", hook: `${subject} — satu keputusan bisa mengubah semuanya!` },\n    { formula: "Unexpected contrast", hook: `Awalnya terlihat biasa, sampai ${lowerSubject} terjadi.` },\n    { formula: "Direct challenge", hook: `Bisakah ${lowerSubject} diselesaikan sampai akhir?` },\n    { formula: "Open with the moment", hook: original ? `Jangan lewatkan momen ini: ${original}` : `Lihat momen paling penting dari ${lowerSubject}!` },\n  ];\n  const seen = new Set<string>();\n  return candidates.filter((candidate) => {\n    const key = candidate.hook.toLocaleLowerCase("id");\n    if (seen.has(key)) return false;\n    seen.add(key);\n    return true;\n  }).map((candidate) => ({ ...candidate, score: scoreHook(candidate.hook) }));\n}\n
+
+export type HookCandidate = { formula: string; hook: string; score: HookScore };
+
+function cleanHookPhrase(value: string): string {
+  return value.replace(/^[\\s“”\"'`]+|[\\s“”\"'`]+$/g, "").replace(/[.!?]+$/g, "").trim();
+}
+
+/** Five deterministic editorial directions based only on the selected idea's wording. */
+export function generateHookCandidates(title: string, originalHook: string): HookCandidate[] {
+  const subject = cleanHookPhrase(title) || cleanHookPhrase(originalHook);
+  if (!subject) return [];
+  const original = cleanHookPhrase(originalHook);
+  const lowerSubject = subject.toLocaleLowerCase("id");
+  const candidates = [
+    { formula: "Curiosity gap", hook: `Apa yang sebenarnya terjadi pada ${lowerSubject}?` },
+    { formula: "Stakes / emotional tension", hook: `${subject} — satu keputusan bisa mengubah semuanya!` },
+    { formula: "Unexpected contrast", hook: `Awalnya terlihat biasa, sampai ${lowerSubject} terjadi.` },
+    { formula: "Direct challenge", hook: `Bisakah ${lowerSubject} diselesaikan sampai akhir?` },
+    { formula: "Open with the moment", hook: original ? `Jangan lewatkan momen ini: ${original}` : `Lihat momen paling penting dari ${lowerSubject}!` },
+  ];
+  const seen = new Set<string>();
+  return candidates.filter((candidate) => {
+    const key = candidate.hook.toLocaleLowerCase("id");
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).map((candidate) => ({ ...candidate, score: scoreHook(candidate.hook) }));
+}
