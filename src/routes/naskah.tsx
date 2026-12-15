@@ -23,7 +23,7 @@ import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScript } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
 import { DURATION_OPTIONS } from "@/lib/niches";
-import { scoreHook } from "@/lib/content-quality";
+import { generateHookCandidates, scoreHook, type HookCandidate } from "@/lib/content-quality";
 import {
   ideaForAi,
   nicheOf,
@@ -84,6 +84,7 @@ function ScriptWorkspace() {
   );
   const [style, setStyle] = useState<(typeof STYLES)[number]>("Storytelling cepat");
   const [notes, setNotes] = useState("");
+  const [hookCandidates, setHookCandidates] = useState<HookCandidate[]>([]);
   const { run, loading } = useAiAction(generateScript, scriptInput);
   if (!active) return null;
   const setDuration = (v: Duration) => {
@@ -102,6 +103,14 @@ function ScriptWorkspace() {
       format: active.videoFormat,
       style,
       notes,
+      creatorVoiceProfile: active.creatorVoiceProfile ?? {
+        tone: "",
+        pacing: "",
+        vocabulary: "",
+        signaturePhrases: "",
+        avoidWords: "",
+        ctaStyle: "",
+      },
     });
     if (res) updateActive({ script: res });
   };
@@ -162,6 +171,18 @@ function ScriptWorkspace() {
                 placeholder="mis. sebut nama channel di akhir, hindari kata kasar"
               />
             </Field>
+            <div className="rounded-lg border border-border p-3 space-y-3">
+              <div>
+                <p className="text-sm font-semibold">Creator Voice Profile</p>
+                <p className="text-xs text-muted-foreground">Tersimpan per proyek dan dipakai saat AI menulis ulang naskah.</p>
+              </div>
+              <Field label="Karakter suara"><Input value={active.creatorVoiceProfile?.tone ?? ""} placeholder="mis. hangat, spontan, sedikit humor" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: e.target.value, pacing: active.creatorVoiceProfile?.pacing ?? "", vocabulary: active.creatorVoiceProfile?.vocabulary ?? "", signaturePhrases: active.creatorVoiceProfile?.signaturePhrases ?? "", avoidWords: active.creatorVoiceProfile?.avoidWords ?? "", ctaStyle: active.creatorVoiceProfile?.ctaStyle ?? "" } })} /></Field>
+              <Field label="Ritme bicara"><Input value={active.creatorVoiceProfile?.pacing ?? ""} placeholder="mis. cepat, jeda dramatis di bagian penting" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: active.creatorVoiceProfile?.tone ?? "", pacing: e.target.value, vocabulary: active.creatorVoiceProfile?.vocabulary ?? "", signaturePhrases: active.creatorVoiceProfile?.signaturePhrases ?? "", avoidWords: active.creatorVoiceProfile?.avoidWords ?? "", ctaStyle: active.creatorVoiceProfile?.ctaStyle ?? "" } })} /></Field>
+              <Field label="Pilihan kata"><Input value={active.creatorVoiceProfile?.vocabulary ?? ""} placeholder="mis. bahasa Indonesia sehari-hari, sederhana" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: active.creatorVoiceProfile?.tone ?? "", pacing: active.creatorVoiceProfile?.pacing ?? "", vocabulary: e.target.value, signaturePhrases: active.creatorVoiceProfile?.signaturePhrases ?? "", avoidWords: active.creatorVoiceProfile?.avoidWords ?? "", ctaStyle: active.creatorVoiceProfile?.ctaStyle ?? "" } })} /></Field>
+              <Field label="Frasa khas"><Input value={active.creatorVoiceProfile?.signaturePhrases ?? ""} placeholder="mis. teman-teman, coba lihat ini" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: active.creatorVoiceProfile?.tone ?? "", pacing: active.creatorVoiceProfile?.pacing ?? "", vocabulary: active.creatorVoiceProfile?.vocabulary ?? "", signaturePhrases: e.target.value, avoidWords: active.creatorVoiceProfile?.avoidWords ?? "", ctaStyle: active.creatorVoiceProfile?.ctaStyle ?? "" } })} /></Field>
+              <Field label="Kata/gaya yang dihindari"><Input value={active.creatorVoiceProfile?.avoidWords ?? ""} placeholder="mis. terlalu formal, clickbait palsu, kata kasar" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: active.creatorVoiceProfile?.tone ?? "", pacing: active.creatorVoiceProfile?.pacing ?? "", vocabulary: active.creatorVoiceProfile?.vocabulary ?? "", signaturePhrases: active.creatorVoiceProfile?.signaturePhrases ?? "", avoidWords: e.target.value, ctaStyle: active.creatorVoiceProfile?.ctaStyle ?? "" } })} /></Field>
+              <Field label="Gaya CTA"><Input value={active.creatorVoiceProfile?.ctaStyle ?? ""} placeholder="mis. ajak komentar dengan pertanyaan singkat" onChange={(e) => updateActive({ creatorVoiceProfile: { tone: active.creatorVoiceProfile?.tone ?? "", pacing: active.creatorVoiceProfile?.pacing ?? "", vocabulary: active.creatorVoiceProfile?.vocabulary ?? "", signaturePhrases: active.creatorVoiceProfile?.signaturePhrases ?? "", avoidWords: active.creatorVoiceProfile?.avoidWords ?? "", ctaStyle: e.target.value } })} /></Field>
+            </div>
             <GenerateButton loading={loading} onClick={generate} disabled={!idea}>
               {script ? "Tulis ulang naskah" : "Tulis naskah"}
             </GenerateButton>
@@ -209,6 +230,36 @@ function ScriptWorkspace() {
                   </div>
                   {hookReview.improvements.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Perlu diperkuat: {hookReview.improvements.join(", ")}.</p>}
                   <p className="mt-1 text-[11px] text-muted-foreground">Skor heuristik berbasis teks, bukan prediksi performa atau jaminan viral.</p>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium">Alternatif hook</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setHookCandidates(generateHookCandidates(script.title, script.hook))}
+                >
+                  Buat 5 alternatif
+                </Button>
+              </div>
+              {hookCandidates.length > 0 && (
+                <div className="space-y-2 rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Pilih salah satu untuk mengganti hook. Alternatif dibuat dari judul dan hook yang sudah ada, tanpa memanggil AI/API.</p>
+                  {hookCandidates.map((candidate) => (
+                    <button
+                      key={candidate.formula}
+                      type="button"
+                      onClick={() => setScript({ hook: candidate.hook })}
+                      className="w-full rounded-md border border-border p-3 text-left transition-colors hover:bg-muted"
+                    >
+                      <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>{candidate.formula}</span>
+                        <span>{candidate.score.total}/100</span>
+                      </span>
+                      <span className="mt-1 block text-sm font-medium">{candidate.hook}</span>
+                    </button>
+                  ))}
                 </div>
               )}
               <Field label="Hook (0–3 detik)">
