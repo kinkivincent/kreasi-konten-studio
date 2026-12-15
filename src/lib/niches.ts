@@ -53,8 +53,8 @@ type NicheInfo = {
 export const NICHES: Record<NicheKey, NicheInfo> = {
   oren: {
     key: "oren",
-    label: "Oren Shorts",
-    tagline: "Cerita animasi si Oren, anak kucing bersyal merah.",
+    label: "Oyen Shorts",
+    tagline: "Cerita animasi si Oyen, anak kucing bersyal merah.",
     themes: OREN_THEMES,
     defaultVisualStyle: "3D animated, Pixar-like",
   },
