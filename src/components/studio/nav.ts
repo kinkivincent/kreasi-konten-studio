@@ -16,6 +16,7 @@ import {
   MonitorPlay,
   ScrollText,
   TrendingUp,
+  Flame,
   type LucideIcon,
 } from "lucide-react";
 
@@ -36,7 +37,9 @@ export type NavPath =
   | "/retention"
   | "/audit"
   | "/comment"
-  | "/chapters";
+  | "/chapters"
+  | "/viral"
+  | "/shorts";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -51,6 +54,8 @@ export const productionNav: NavItem[] = [
 ];
 
 export const publishNav: NavItem[] = [
+  { title: "YT Viral", url: "/viral", icon: Flame },
+  { title: "YT Shorts", url: "/shorts", icon: Clapperboard },
   { title: "Thumbnail Creator", url: "/thumbnail", icon: MonitorPlay },
   { title: "YT Plan", url: "/plan", icon: CalendarDays },
   { title: "YT Package", url: "/package", icon: Package },
