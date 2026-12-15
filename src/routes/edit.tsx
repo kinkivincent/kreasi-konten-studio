@@ -43,6 +43,7 @@ export const Route = createFileRoute("/edit")({
 const TRANSITIONS = ["Cut", "Dissolve", "Fade", "Wipe", "Match cut"] as const;
 const FORMATS = ["9:16", "16:9", "1:1"] as const;
 const FRAME_RATES = ["24", "25", "30", "60"] as const;
+const EMPTY_CLIPS: EditClip[] = [];
 
 function makeClip(scene: {
   number: number;
@@ -63,7 +64,7 @@ function EditWorkspace() {
   const { active, updateActive } = useStudio();
   const scenes = active?.scenes ?? [];
   const plan = active?.editPlan ?? null;
-  const clips = plan?.clips ?? [];
+  const clips = plan?.clips ?? EMPTY_CLIPS;
   const totalDuration = clips.reduce(
     (sum, clip) => sum + Math.max(0, clip.trimEndSec - clip.trimStartSec),
     0,
