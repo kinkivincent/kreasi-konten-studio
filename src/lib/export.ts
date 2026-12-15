@@ -128,7 +128,10 @@ export function projectToMarkdown(p: Project): string {
       "## Analisis Retensi Penonton",
       `Video: ${retention.videoTitle || p.name}`,
       `Views: ${retention.views} · Durasi: ${retention.durationSec}s · Rata-rata ditonton: ${retention.averageViewDurationSec}s (${retention.averagePercentageViewed}%)`,
-      ...retention.points.map((point) => `- ${point.timeSec}s: ${point.retentionPercent}%${point.note ? ` — ${point.note}` : ""}`),
+      ...retention.points.map(
+        (point) =>
+          `- ${point.timeSec}s: ${point.retentionPercent}%${point.note ? ` — ${point.note}` : ""}`,
+      ),
       "",
     );
   }
