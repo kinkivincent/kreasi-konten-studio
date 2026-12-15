@@ -23,7 +23,7 @@ import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScript } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
 import { DURATION_OPTIONS } from "@/lib/niches";
-import { scoreHook } from "@/lib/content-quality";
+import { generateHookCandidates, scoreHook, type HookCandidate } from "@/lib/content-quality";
 import {
   ideaForAi,
   nicheOf,
@@ -84,6 +84,7 @@ function ScriptWorkspace() {
   );
   const [style, setStyle] = useState<(typeof STYLES)[number]>("Storytelling cepat");
   const [notes, setNotes] = useState("");
+  const [hookCandidates, setHookCandidates] = useState<HookCandidate[]>([]);
   const { run, loading } = useAiAction(generateScript, scriptInput);
   if (!active) return null;
   const setDuration = (v: Duration) => {
@@ -209,6 +210,36 @@ function ScriptWorkspace() {
                   </div>
                   {hookReview.improvements.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Perlu diperkuat: {hookReview.improvements.join(", ")}.</p>}
                   <p className="mt-1 text-[11px] text-muted-foreground">Skor heuristik berbasis teks, bukan prediksi performa atau jaminan viral.</p>
+                </div>
+              )}
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-sm font-medium">Alternatif hook</p>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setHookCandidates(generateHookCandidates(script.title, script.hook))}
+                >
+                  Buat 5 alternatif
+                </Button>
+              </div>
+              {hookCandidates.length > 0 && (
+                <div className="space-y-2 rounded-lg border border-border p-3">
+                  <p className="text-xs text-muted-foreground">Pilih salah satu untuk mengganti hook. Alternatif dibuat dari judul dan hook yang sudah ada, tanpa memanggil AI/API.</p>
+                  {hookCandidates.map((candidate) => (
+                    <button
+                      key={candidate.formula}
+                      type="button"
+                      onClick={() => setScript({ hook: candidate.hook })}
+                      className="w-full rounded-md border border-border p-3 text-left transition-colors hover:bg-muted"
+                    >
+                      <span className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+                        <span>{candidate.formula}</span>
+                        <span>{candidate.score.total}/100</span>
+                      </span>
+                      <span className="mt-1 block text-sm font-medium">{candidate.hook}</span>
+                    </button>
+                  ))}
                 </div>
               )}
               <Field label="Hook (0–3 detik)">
