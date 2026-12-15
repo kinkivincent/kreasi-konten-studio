@@ -44,7 +44,7 @@ describe("parseRetentionCsv", () => {
 
   it("skips numeric timestamps that overflow to Infinity", () => {
     const result = parseRetentionCsv(
-      "Elapsed video time,Absolute audience retention\\n0,100\\n9".replace(/\\\\n/g, "\\n") + "e999,95\\n10,80",
+      "Elapsed video time,Absolute audience retention\n0,100\n9e999,95\n10,80",
     );
     expect(result.points).toHaveLength(2);
     expect(result.durationSec).toBe(10);
