@@ -5,6 +5,7 @@ import {
   LineChart,
   ClipboardCheck,
   MessageSquareText,
+  BookOpen,
   Clapperboard,
   Film,
   History,
@@ -34,7 +35,8 @@ export type NavPath =
   | "/edit"
   | "/retention"
   | "/audit"
-  | "/comment";
+  | "/comment"
+  | "/chapters";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -56,6 +58,7 @@ export const publishNav: NavItem[] = [
   { title: "YT Retention", url: "/retention", icon: LineChart },
   { title: "YT Audit", url: "/audit", icon: ClipboardCheck },
   { title: "YT Comment", url: "/comment", icon: MessageSquareText },
+  { title: "YT Chapters", url: "/chapters", icon: BookOpen },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };
