@@ -133,10 +133,7 @@ function AuditWorkspace() {
 
   const totalWeight = audit?.items.reduce((sum, item) => sum + item.weight, 0) ?? 0;
   const completedWeight =
-    audit?.items.reduce(
-      (sum, item) => sum + (item.score > 0 ? item.weight : 0),
-      0,
-    ) ?? 0;
+    audit?.items.reduce((sum, item) => sum + (item.score > 0 ? item.weight : 0), 0) ?? 0;
   const weightedScore =
     audit && completedWeight > 0
       ? (audit.items.reduce((sum, item) => sum + item.score * item.weight, 0) /
@@ -192,18 +189,14 @@ function AuditWorkspace() {
               <Field label="Judul video">
                 <Input
                   value={audit.videoTitle}
-                  onChange={(event) =>
-                    save({ ...audit, videoTitle: event.target.value })
-                  }
+                  onChange={(event) => save({ ...audit, videoTitle: event.target.value })}
                 />
               </Field>
               <Field label="Tanggal audit">
                 <Input
                   type="date"
                   value={audit.auditDate}
-                  onChange={(event) =>
-                    save({ ...audit, auditDate: event.target.value })
-                  }
+                  onChange={(event) => save({ ...audit, auditDate: event.target.value })}
                 />
               </Field>
             </div>
@@ -213,9 +206,7 @@ function AuditWorkspace() {
             <Panel>
               <p className="text-xs text-muted-foreground">Skor berbobot</p>
               <p className="mt-1 text-3xl font-semibold">{weightedScore.toFixed(1)}%</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Dari kriteria yang sudah dinilai
-              </p>
+              <p className="mt-1 text-xs text-muted-foreground">Dari kriteria yang sudah dinilai</p>
             </Panel>
             <Panel>
               <p className="text-xs text-muted-foreground">Kriteria diperiksa</p>
