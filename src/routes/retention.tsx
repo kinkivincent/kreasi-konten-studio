@@ -1,10 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LineChart, Plus, Save, Trash2 } from "lucide-react";
+import { LineChart, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import {
   Field,
   PageHeader,
