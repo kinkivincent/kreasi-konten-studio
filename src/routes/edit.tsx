@@ -45,11 +45,7 @@ const FORMATS = ["9:16", "16:9", "1:1"] as const;
 const FRAME_RATES = ["24", "25", "30", "60"] as const;
 const EMPTY_CLIPS: EditClip[] = [];
 
-function makeClip(scene: {
-  number: number;
-  durationSec: number;
-  narration: string;
-}): EditClip {
+function makeClip(scene: { number: number; durationSec: number; narration: string }): EditClip {
   return {
     sceneNumber: scene.number,
     trimStartSec: 0,
@@ -115,9 +111,7 @@ function EditWorkspace() {
     if (!scene || plan.clips.some((clip) => clip.sceneNumber === sceneNumber)) return;
     savePlan({
       ...plan,
-      clips: [...plan.clips, makeClip(scene)].sort(
-        (a, b) => a.sceneNumber - b.sceneNumber,
-      ),
+      clips: [...plan.clips, makeClip(scene)].sort((a, b) => a.sceneNumber - b.sceneNumber),
     });
   };
 
@@ -170,8 +164,8 @@ function EditWorkspace() {
       {!plan ? (
         <Panel title="Mulai timeline">
           <p className="mb-4 text-sm text-muted-foreground">
-            Timeline dibuat dari breakdown adegan proyek aktif. Setiap klip dapat
-            diatur titik masuk/keluar, transisi, subtitle, dan catatan audionya.
+            Timeline dibuat dari breakdown adegan proyek aktif. Setiap klip dapat diatur titik
+            masuk/keluar, transisi, subtitle, dan catatan audionya.
           </p>
           <Button variant="hero" onClick={initialize} disabled={!scenes.length}>
             <Plus /> Buat timeline dari adegan
@@ -205,9 +199,7 @@ function EditWorkspace() {
               <Field label="Musik / sound bed">
                 <Input
                   value={plan.musicNote}
-                  onChange={(event) =>
-                    savePlan({ ...plan, musicNote: event.target.value })
-                  }
+                  onChange={(event) => savePlan({ ...plan, musicNote: event.target.value })}
                   placeholder="mis. musik ceria, volume -18 LUFS"
                 />
               </Field>
@@ -221,9 +213,7 @@ function EditWorkspace() {
             {clips.length ? (
               <div className="space-y-4">
                 {clips.map((clip, index) => {
-                  const scene = scenes.find(
-                    (item) => item.number === clip.sceneNumber,
-                  );
+                  const scene = scenes.find((item) => item.number === clip.sceneNumber);
                   return (
                     <article
                       key={clip.sceneNumber}
@@ -246,9 +236,7 @@ function EditWorkspace() {
                         </Button>
                       </div>
                       {scene && (
-                        <p className="mb-3 text-xs text-muted-foreground">
-                          {scene.visual}
-                        </p>
+                        <p className="mb-3 text-xs text-muted-foreground">{scene.visual}</p>
                       )}
                       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                         <Field label="Trim masuk (detik)">
@@ -259,10 +247,7 @@ function EditWorkspace() {
                             value={clip.trimStartSec}
                             onChange={(event) =>
                               updateClip(clip.sceneNumber, {
-                                trimStartSec: Math.max(
-                                  0,
-                                  Number(event.target.value) || 0,
-                                ),
+                                trimStartSec: Math.max(0, Number(event.target.value) || 0),
                               })
                             }
                           />
@@ -275,10 +260,7 @@ function EditWorkspace() {
                             value={clip.trimEndSec}
                             onChange={(event) =>
                               updateClip(clip.sceneNumber, {
-                                trimEndSec: Math.max(
-                                  0.1,
-                                  Number(event.target.value) || 0.1,
-                                ),
+                                trimEndSec: Math.max(0.1, Number(event.target.value) || 0.1),
                               })
                             }
                           />
@@ -339,10 +321,7 @@ function EditWorkspace() {
           <Panel title="Tambahkan adegan">
             <div className="flex flex-wrap gap-2">
               {scenes
-                .filter(
-                  (scene) =>
-                    !clips.some((clip) => clip.sceneNumber === scene.number),
-                )
+                .filter((scene) => !clips.some((clip) => clip.sceneNumber === scene.number))
                 .map((scene) => (
                   <Button
                     key={scene.number}
@@ -353,20 +332,16 @@ function EditWorkspace() {
                     <Plus /> Adegan {scene.number}
                   </Button>
                 ))}
-              {scenes.every((scene) =>
-                clips.some((clip) => clip.sceneNumber === scene.number),
-              ) && (
-                <p className="text-sm text-muted-foreground">
-                  Semua adegan sudah masuk timeline.
-                </p>
+              {scenes.every((scene) => clips.some((clip) => clip.sceneNumber === scene.number)) && (
+                <p className="text-sm text-muted-foreground">Semua adegan sudah masuk timeline.</p>
               )}
             </div>
           </Panel>
 
           <Panel title="Export edit decision list">
             <p className="mb-3 text-sm text-muted-foreground">
-              Salin daftar keputusan editing untuk diterapkan di editor video.
-              Ini bukan file MP4 hasil render.
+              Salin daftar keputusan editing untuk diterapkan di editor video. Ini bukan file MP4
+              hasil render.
             </p>
             <div className="flex flex-wrap gap-2">
               <CopyButton text={edl} label="Salin EDL (TSV)" />
@@ -380,10 +355,9 @@ function EditWorkspace() {
 
       <Panel title="Batasan integrasi">
         <p className="text-sm text-muted-foreground">
-          Workspace ini menyimpan keputusan editing dan menghasilkan EDL yang
-          dapat dipakai sebagai panduan di editor eksternal. Pemotongan media
-          asli, preview playback, mixing audio, dan rendering MP4 otomatis belum
-          terhubung.
+          Workspace ini menyimpan keputusan editing dan menghasilkan EDL yang dapat dipakai sebagai
+          panduan di editor eksternal. Pemotongan media asli, preview playback, mixing audio, dan
+          rendering MP4 otomatis belum terhubung.
         </p>
       </Panel>
     </div>
