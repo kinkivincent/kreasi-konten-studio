@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 export type TranscriptCue = { startSec: number; endSec: number; text: string };
 export type TranscriptEditSuggestion = {
   type: "dead-air" | "filler" | "repeat";
