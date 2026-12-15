@@ -1,5 +1,5 @@
 /* eslint-disable prettier/prettier */
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Scissors, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -61,6 +61,11 @@ function makeClip(scene: { number: number; durationSec: number; narration: strin
 function EditWorkspace() {
   const { active, updateActive } = useStudio();
   const [transcriptResult, setTranscriptResult] = useState<TranscriptEditResult | null>(null);
+
+  useEffect(() => {
+    setTranscriptResult(null);
+  }, [active?.id]);
+
   const scenes = active?.scenes ?? [];
   const plan = active?.editPlan ?? null;
   const clips = plan?.clips ?? EMPTY_CLIPS;
