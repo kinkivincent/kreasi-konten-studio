@@ -127,6 +127,20 @@ export type EditPlan = {
   frameRate: "24" | "25" | "30" | "60";
 };
 
+export type AuditItem = {
+  criterionId: string;
+  category: string;
+  title: string;
+  weight: number;
+  score: number;
+  note: string;
+};
+export type YoutubeAudit = {
+  videoTitle: string;
+  auditDate: string;
+  items: AuditItem[];
+};
+
 export type RetentionPoint = {
   timeSec: number;
   retentionPercent: number;
@@ -181,6 +195,8 @@ export type Project = {
   editPlan?: EditPlan | null;
   /** Manually entered YouTube Analytics retention data; no live API connection implied. */
   retentionAnalysis?: RetentionAnalysis | null;
+  /** Manual quality audit; not an official YouTube channel score. */
+  youtubeAudit?: YoutubeAudit | null;
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };
