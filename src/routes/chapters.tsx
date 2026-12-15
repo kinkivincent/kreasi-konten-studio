@@ -70,10 +70,7 @@ function ChaptersWorkspace() {
     }
     save({
       ...data,
-      chapters: [
-        ...data.chapters,
-        { id: crypto.randomUUID(), startSec: nextStart, title: "" },
-      ],
+      chapters: [...data.chapters, { id: crypto.randomUUID(), startSec: nextStart, title: "" }],
     });
   };
 
@@ -172,9 +169,7 @@ function ChaptersWorkspace() {
                   <Field label={`Judul chapter ${index + 1}`}>
                     <Input
                       value={chapter.title}
-                      onChange={(event) =>
-                        updateChapter(chapter.id, { title: event.target.value })
-                      }
+                      onChange={(event) => updateChapter(chapter.id, { title: event.target.value })}
                       placeholder="mis. Persiapan bahan"
                     />
                   </Field>
@@ -197,7 +192,9 @@ function ChaptersWorkspace() {
           <Panel title="Validasi format YouTube">
             {errors.length ? (
               <ul className="list-disc space-y-2 pl-5 text-sm text-muted-foreground">
-                {errors.map((error) => <li key={error}>{error}</li>)}
+                {errors.map((error) => (
+                  <li key={error}>{error}</li>
+                ))}
               </ul>
             ) : (
               <p className="text-sm text-muted-foreground">
