@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Plus, Scissors, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -16,6 +16,7 @@ import {
 } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 import type { EditClip, EditPlan } from "@/lib/studio-types";
+import { parseTranscriptCaptions, transcriptEdlTsv, type TranscriptEditResult } from "@/lib/transcript-edl";
 
 export const Route = createFileRoute("/edit")({
   head: () => ({
@@ -58,6 +59,7 @@ function makeClip(scene: { number: number; durationSec: number; narration: strin
 
 function EditWorkspace() {
   const { active, updateActive } = useStudio();
+  const [transcriptResult, setTranscriptResult] = useState<TranscriptEditResult | null>(null);
   const scenes = active?.scenes ?? [];
   const plan = active?.editPlan ?? null;
   const clips = plan?.clips ?? EMPTY_CLIPS;
@@ -160,6 +162,55 @@ function EditWorkspace() {
           <p className="mt-1 font-display text-3xl">{scenes.length}</p>
         </Panel>
       </div>
+
+      <Panel title="Analisis transkrip → edit decision list">
+        <p className="mb-3 text-sm text-muted-foreground">
+          Unggah subtitle SRT atau WebVTT. Sistem menandai jeda antarsubtitle, kata pengisi, dan pengulangan sebagai kandidat edit—bukan memotong video otomatis.
+        </p>
+        <Input
+          type="file"
+          accept=".srt,.vtt,text/vtt,application/x-subrip"
+          aria-label="Unggah transkrip SRT atau WebVTT"
+          onChange={async (event) => {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+              const parsed = parseTranscriptCaptions(await file.text());
+              setTranscriptResult(parsed);
+              toast.success("Transkrip dibaca: " + parsed.cues.length + " cue, " + parsed.suggestions.length + " kandidat edit");
+            } catch (error) {
+              toast.error(error instanceof Error ? error.message : "Transkrip tidak dapat dibaca");
+            } finally {
+              event.target.value = "";
+            }
+          }}
+        />
+        {transcriptResult && (
+          <div className="mt-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+              <span>{transcriptResult.cues.length} cue · durasi terdeteksi {transcriptResult.durationSec} detik · {transcriptResult.suggestions.length} kandidat edit</span>
+              <CopyButton text={transcriptEdlTsv(transcriptResult.suggestions)} label="Salin EDL transkrip (TSV)" />
+            </div>
+            {transcriptResult.suggestions.length ? (
+              <div className="space-y-2">
+                {transcriptResult.suggestions.map((item, index) => (
+                  <div key={index} className="rounded-lg border border-border p-3 text-sm">
+                    <div className="mb-1 flex flex-wrap items-center gap-2">
+                      <Badge variant="outline">{item.type}</Badge>
+                      <span className="font-mono text-xs">{item.startSec.toFixed(2)}s–{item.endSec.toFixed(2)}s</span>
+                      <Badge variant="secondary">{item.confidence}</Badge>
+                    </div>
+                    <p className="font-medium">{item.excerpt}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">{item.recommendation}</p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">Tidak ada jeda panjang, kata pengisi, atau pengulangan yang terdeteksi pada transkrip ini.</p>
+            )}
+          </div>
+        )}
+      </Panel>
 
       {!plan ? (
         <Panel title="Mulai timeline">
