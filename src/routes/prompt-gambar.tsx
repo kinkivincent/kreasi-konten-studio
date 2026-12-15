@@ -64,7 +64,7 @@ const STYLES = [
 ] as const;
 
 function ImageWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [style, setStyle] = useState<(typeof STYLES)[number]>(
     (active
       ? NICHES[active.nicheKey].defaultVisualStyle
@@ -88,7 +88,7 @@ function ImageWorkspace() {
       character,
       scenes: active.scenes.map(sceneForAi),
     });
-    if (res) updateActive({ imagePrompts: res.prompts });
+    if (res) updateProject(active.id, { imagePrompts: res.prompts });
   };
 
   const all = active.imagePrompts.map((p) => `Adegan ${p.sceneNumber}:\n${p.prompt}`).join("\n\n");
