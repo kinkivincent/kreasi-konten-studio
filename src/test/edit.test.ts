@@ -8,14 +8,16 @@ describe("YT Edit project data", () => {
 
   it("preserves a saved edit decision list when normalizing a project", () => {
     const editPlan = {
-      clips: [{
-        sceneNumber: 1,
-        trimStartSec: 0.5,
-        trimEndSec: 4,
-        transition: "Dissolve",
-        subtitle: "Hello!",
-        audioNote: "Soft chime",
-      }],
+      clips: [
+        {
+          sceneNumber: 1,
+          trimStartSec: 0.5,
+          trimEndSec: 4,
+          transition: "Dissolve",
+          subtitle: "Hello!",
+          audioNote: "Soft chime",
+        },
+      ],
       musicNote: "Upbeat instrumental",
       exportFormat: "9:16" as const,
       frameRate: "30" as const,
