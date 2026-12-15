@@ -47,7 +47,9 @@ function ViralWorkspace() {
           value.toLowerCase().includes(searchTerm),
         ),
     )
-    .sort((a, b) => sort === "score" ? b.viralScore - a.viralScore : ideas.indexOf(a) - ideas.indexOf(b));
+    .sort((a, b) =>
+      sort === "score" ? b.viralScore - a.viralScore : ideas.indexOf(a) - ideas.indexOf(b),
+    );
   const top = filtered[0];
   const average = ideas.length
     ? ideas.reduce((sum, idea) => sum + idea.viralScore, 0) / ideas.length
@@ -136,7 +138,11 @@ function ViralWorkspace() {
                   Alasan penilaian: {idea.reason}
                 </p>
               )}
-              {active.selectedIdea?.title === idea.title && <Badge className="mt-3" variant="default">Ide terpilih</Badge>}
+              {active.selectedIdea?.title === idea.title && (
+                <Badge className="mt-3" variant="default">
+                  Ide terpilih
+                </Badge>
+              )}
             </article>
           ))}
         </div>
