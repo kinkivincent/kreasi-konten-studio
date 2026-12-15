@@ -33,8 +33,6 @@ describe("YT Chapters helpers", () => {
       { id: "b", startSec: 5, title: "Part two" },
       { id: "c", startSec: 30, title: "End" },
     ];
-    expect(validateChapterList(chapters, 120)).toContain(
-      "Jarak antarchapter minimal 10 detik.",
-    );
+    expect(validateChapterList(chapters, 120)).toContain("Jarak antarchapter minimal 10 detik.");
   });
 });
