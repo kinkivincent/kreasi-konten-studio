@@ -103,6 +103,23 @@ export function projectToMarkdown(p: Project): string {
       "",
     );
   }
+  if (p.editPlan) {
+    out.push(
+      "## Edit Decision List",
+      `Format: ${p.editPlan.exportFormat} · ${p.editPlan.frameRate} fps`,
+      `Musik: ${p.editPlan.musicNote || "-"}`,
+      ...p.editPlan.clips.map((clip) => {
+        const scene = p.scenes.find((item) => item.number === clip.sceneNumber);
+        return [
+          `- Adegan ${clip.sceneNumber}: ${clip.trimStartSec}s–${clip.trimEndSec}s · transisi: ${clip.transition}`,
+          scene ? `  Visual: ${scene.visual}` : "",
+          clip.subtitle ? `  Subtitle: ${clip.subtitle}` : "",
+          clip.audioNote ? `  Audio: ${clip.audioNote}` : "",
+        ].filter(Boolean).join("\\n");
+      }),
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",
