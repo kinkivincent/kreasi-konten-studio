@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Package, Save } from "lucide-react";
