@@ -166,6 +166,14 @@ export function projectToMarkdown(p: Project): string {
       "",
     );
   }
+  if (p.youtubeChapters) {
+    out.push(
+      "## YouTube Chapters",
+      `Video: ${p.youtubeChapters.videoTitle}`,
+      ...p.youtubeChapters.chapters.map((chapter) => `- ${chapter.startSec}s — ${chapter.title}`),
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",
