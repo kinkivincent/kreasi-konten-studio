@@ -55,6 +55,8 @@ const TOOL_DESCRIPTIONS: Record<string, string> = {
   "/thumbnail": "Konsep thumbnail + editor teks overlay & unduh PNG.",
   "/riwayat": "Semua proyek, dipisah per niche.",
   "/seo": "Judul, deskripsi, tag, dan hashtag YouTube.",
+  "/viral": "Bandingkan ide dan skor potensi viral berbasis AI.",
+  "/shorts": "Checklist kesiapan format dan aset YouTube Shorts.",
 };
 
 function Dashboard() {
