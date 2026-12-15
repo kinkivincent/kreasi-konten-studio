@@ -99,6 +99,19 @@ export type Seo = {
   pinnedComment: string;
 };
 
+export type YoutubePackage = {
+  title: string;
+  description: string;
+  tags: string[];
+  hashtags: string[];
+  pinnedComment: string;
+  category: string;
+  language: string;
+  audience: "not-set" | "made-for-kids" | "not-made-for-kids";
+  visibility: "private" | "unlisted" | "public";
+  scheduledAt: string;
+};
+
 export type PlanStatus = "draft" | "in-progress" | "ready" | "published";
 export type PlanItem = {
   id: string;
@@ -133,6 +146,8 @@ export type Project = {
   seo: Seo | null;
   /** Optional for backward compatibility with projects saved before the planning module. */
   plan?: PlanItem[];
+  /** Saved YouTube publishing metadata; does not imply direct YouTube publishing. */
+  youtubePackage?: YoutubePackage | null;
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };

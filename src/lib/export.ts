@@ -84,6 +84,25 @@ export function projectToMarkdown(p: Project): string {
     }
     out.push("");
   }
+  if (p.youtubePackage) {
+    const pack = p.youtubePackage;
+    out.push(
+      "## Paket Publikasi YouTube",
+      `Judul: ${pack.title}`,
+      `Kategori: ${pack.category}`,
+      `Bahasa: ${pack.language}`,
+      `Audiens: ${pack.audience}`,
+      `Visibilitas: ${pack.visibility}`,
+      pack.scheduledAt ? `Jadwal: ${pack.scheduledAt}` : "Jadwal: belum ditentukan",
+      "",
+      pack.description,
+      "",
+      `Tag: ${pack.tags.join(", ")}`,
+      `Hashtag: ${pack.hashtags.join(" ")}`,
+      `Komentar tersemat: ${pack.pinnedComment}`,
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",

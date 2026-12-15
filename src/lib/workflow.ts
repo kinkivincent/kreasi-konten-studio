@@ -87,6 +87,7 @@ export function emptyProject(
     thumbnails: [],
     seo: null,
     plan: [],
+    youtubePackage: null,
   };
 }
 
@@ -106,5 +107,6 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     createdAt: raw.createdAt ?? 0,
     updatedAt: raw.updatedAt ?? raw.createdAt ?? 0,
     plan: Array.isArray(raw.plan) ? raw.plan : [],
+    youtubePackage: raw.youtubePackage ?? null,
   };
 }
