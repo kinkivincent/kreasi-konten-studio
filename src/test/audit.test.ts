@@ -21,9 +21,7 @@ describe("YT Audit project data", () => {
         },
       ],
     };
-    expect(normalizeProject({ id: "p1", youtubeAudit }).youtubeAudit).toEqual(
-      youtubeAudit,
-    );
+    expect(normalizeProject({ id: "p1", youtubeAudit }).youtubeAudit).toEqual(youtubeAudit);
   });
 
   it("backfills null for legacy projects without an audit", () => {
