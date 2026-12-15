@@ -1,4 +1,5 @@
 /* eslint-disable prettier/prettier */
+import { useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { LineChart, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -53,6 +54,8 @@ function formatTime(seconds: number) {
 
 function RetentionWorkspace() {
   const { active, updateActive } = useStudio();
+  const activeIdRef = useRef(active?.id);
+  activeIdRef.current = active?.id;
   const analysis = active?.retentionAnalysis ?? null;
   const points = analysis?.points ?? EMPTY_POINTS;
 
@@ -156,8 +159,14 @@ function RetentionWorkspace() {
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
+                const projectId = active.id;
                 try {
-                  const imported = parseRetentionCsv(await file.text());
+                  const fileText = await file.text();
+                  if (activeIdRef.current !== projectId) {
+                    toast.error("Proyek aktif berubah. Impor CSV dibatalkan agar data tidak tertukar.");
+                    return;
+                  }
+                  const imported = parseRetentionCsv(fileText);
                   save({
                     ...initialAnalysis(active.youtubePackage?.title || active.name),
                     durationSec: imported.durationSec,
@@ -211,8 +220,14 @@ function RetentionWorkspace() {
               onChange={async (event) => {
                 const file = event.target.files?.[0];
                 if (!file) return;
+                const projectId = active.id;
                 try {
-                  const imported = parseRetentionCsv(await file.text());
+                  const fileText = await file.text();
+                  if (activeIdRef.current !== projectId) {
+                    toast.error("Proyek aktif berubah. Impor CSV dibatalkan agar data tidak tertukar.");
+                    return;
+                  }
+                  const imported = parseRetentionCsv(fileText);
                   const base = analysis ?? initialAnalysis(active.youtubePackage?.title || active.name);
                   save({ ...base, durationSec: imported.durationSec, points: imported.points });
                   toast.success("Berhasil mengimpor " + imported.importedRows + " titik retensi");
