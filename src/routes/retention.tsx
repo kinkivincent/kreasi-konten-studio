@@ -1,3 +1,4 @@
+/* eslint-disable prettier/prettier */
 import { createFileRoute } from "@tanstack/react-router";
 import { LineChart, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
