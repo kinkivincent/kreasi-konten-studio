@@ -228,8 +228,8 @@ function RetentionWorkspace() {
               </Field>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
-              Salin angka dari YouTube Studio → Analytics → Engagement. Untuk Shorts, gunakan
-              metrik retensi yang tersedia pada laporan video.
+              Salin angka dari YouTube Studio → Analytics → Engagement. Untuk Shorts, gunakan metrik
+              retensi yang tersedia pada laporan video.
             </p>
           </Panel>
 
