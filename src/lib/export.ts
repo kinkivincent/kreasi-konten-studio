@@ -150,6 +150,22 @@ export function projectToMarkdown(p: Project): string {
       "",
     );
   }
+  if (p.youtubeComments?.length) {
+    out.push(
+      "## Komentar YouTube",
+      ...p.youtubeComments.map((item) =>
+        [
+          `### ${item.author || "Penonton"} · ${item.status}`,
+          `Kategori: ${item.category}`,
+          item.comment,
+          item.replyDraft ? `Balasan: ${item.replyDraft}` : "",
+        ]
+          .filter(Boolean)
+          .join("\n"),
+      ),
+      "",
+    );
+  }
   if (p.seo) {
     out.push(
       "## SEO",

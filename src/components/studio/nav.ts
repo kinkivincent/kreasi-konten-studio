@@ -4,6 +4,7 @@ import {
   Scissors,
   LineChart,
   ClipboardCheck,
+  MessageSquareText,
   Clapperboard,
   Film,
   History,
@@ -32,7 +33,8 @@ export type NavPath =
   | "/package"
   | "/edit"
   | "/retention"
-  | "/audit";
+  | "/audit"
+  | "/comment";
 
 export type NavItem = { title: string; url: NavPath; icon: LucideIcon; step?: number };
 
@@ -53,6 +55,7 @@ export const publishNav: NavItem[] = [
   { title: "YT Edit", url: "/edit", icon: Scissors },
   { title: "YT Retention", url: "/retention", icon: LineChart },
   { title: "YT Audit", url: "/audit", icon: ClipboardCheck },
+  { title: "YT Comment", url: "/comment", icon: MessageSquareText },
 ];
 
 export const dashboardNav: NavItem = { title: "Dashboard", url: "/", icon: LayoutDashboard };

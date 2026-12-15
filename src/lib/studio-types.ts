@@ -127,6 +127,16 @@ export type EditPlan = {
   frameRate: "24" | "25" | "30" | "60";
 };
 
+export type YoutubeCommentStatus = "new" | "drafted" | "replied" | "ignored";
+export type YoutubeCommentItem = {
+  id: string;
+  author: string;
+  comment: string;
+  category: "question" | "positive" | "negative" | "request" | "other";
+  replyDraft: string;
+  status: YoutubeCommentStatus;
+};
+
 export type AuditItem = {
   criterionId: string;
   category: string;
@@ -197,6 +207,8 @@ export type Project = {
   retentionAnalysis?: RetentionAnalysis | null;
   /** Manual quality audit; not an official YouTube channel score. */
   youtubeAudit?: YoutubeAudit | null;
+  /** Manually tracked comments and reply drafts; not a live YouTube inbox. */
+  youtubeComments?: YoutubeCommentItem[];
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };

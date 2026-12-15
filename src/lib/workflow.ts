@@ -91,6 +91,7 @@ export function emptyProject(
     editPlan: null,
     retentionAnalysis: null,
     youtubeAudit: null,
+    youtubeComments: [],
   };
 }
 
@@ -114,5 +115,6 @@ export function normalizeProject(raw: Partial<Project> & { id: string }): Projec
     editPlan: raw.editPlan ?? null,
     retentionAnalysis: raw.retentionAnalysis ?? null,
     youtubeAudit: raw.youtubeAudit ?? null,
+    youtubeComments: Array.isArray(raw.youtubeComments) ? raw.youtubeComments : [],
   };
 }
