@@ -22,6 +22,7 @@ import { useAiAction } from "@/hooks/use-ai-action";
 import { generateScript } from "@/lib/ai.functions";
 import { useStudio } from "@/lib/studio-store";
 import { DURATION_OPTIONS } from "@/lib/niches";
+import { scoreHook } from "@/lib/content-quality";
 import {
   ideaForAi,
   nicheOf,
@@ -115,6 +116,7 @@ function ScriptWorkspace() {
     ? [script.hook, ...script.segments.map((s) => s.text), script.cta].join(" ")
     : "";
   const words = wordCount(spoken);
+  const hookReview = script ? scoreHook(script.hook) : null;
 
   return (
     <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
@@ -193,6 +195,21 @@ function ScriptWorkspace() {
                   onChange={(e) => setScript({ title: e.target.value })}
                 />
               </Field>
+              {hookReview && (
+                <div className="rounded-lg border border-border bg-surface p-3" aria-live="polite">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-sm font-semibold">Evaluasi hook</p>
+                    <span className="text-sm font-bold">{hookReview.total}/100 · {hookReview.label}</span>
+                  </div>
+                  <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-5">
+                    {Object.entries(hookReview.dimensions).map(([key, value]) => (
+                      <div key={key} className="text-xs"><p className="capitalize text-muted-foreground">{key}</p><p className="font-semibold">{value}/5</p></div>
+                    ))}
+                  </div>
+                  {hookReview.improvements.length > 0 && <p className="mt-2 text-xs text-muted-foreground">Perlu diperkuat: {hookReview.improvements.join(", ")}.</p>}
+                  <p className="mt-1 text-[11px] text-muted-foreground">Skor heuristik berbasis teks, bukan prediksi performa atau jaminan viral.</p>
+                </div>
+              )}
               <Field label="Hook (0–3 detik)">
                 <Textarea
                   value={script.hook}
