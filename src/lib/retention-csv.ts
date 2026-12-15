@@ -37,7 +37,10 @@ function detectDelimiter(line: string): string {
 function parseTime(value: string): number | null {
   const clean = value.trim();
   if (!clean) return null;
-  if (/^\d+(?:\.\d+)?$/.test(clean)) return Number(clean);
+  if (/^\d+(?:\.\d+)?$/.test(clean)) {
+    const seconds = Number(clean);
+    return Number.isFinite(seconds) ? seconds : null;
+  }
   const parts = clean.split(":").map(Number);
   if (parts.length < 2 || parts.length > 3 || parts.some((part) => !Number.isFinite(part))) return null;
   if (parts.some((part) => part < 0) || parts[parts.length - 1] >= 60) return null;
