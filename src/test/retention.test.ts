@@ -18,9 +18,9 @@ describe("YT Retention project data", () => {
         { timeSec: 30, retentionPercent: 62, note: "First reveal" },
       ],
     };
-    expect(
-      normalizeProject({ id: "p1", retentionAnalysis }).retentionAnalysis,
-    ).toEqual(retentionAnalysis);
+    expect(normalizeProject({ id: "p1", retentionAnalysis }).retentionAnalysis).toEqual(
+      retentionAnalysis,
+    );
   });
 
   it("backfills null for legacy projects without retention analysis", () => {
