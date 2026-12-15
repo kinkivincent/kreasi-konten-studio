@@ -71,7 +71,7 @@ const TONES = [
 ] as const;
 
 function VoiceWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [scriptText, setScriptText] = useState(active?.script ? scriptToText(active.script) : "");
   const [voice, setVoice] = useState<(typeof VOICES)[number]>("Narator pria hangat");
   const [tone, setTone] = useState<(typeof TONES)[number]>("Antusias natural");
@@ -97,7 +97,7 @@ function VoiceWorkspace() {
       tone,
       scenes: active.scenes.map((s) => ({ number: s.number, narration: s.narration })),
     });
-    if (res) updateActive({ voiceOver: res });
+    if (res) updateProject(active.id, { voiceOver: res });
   };
 
   const setLine = (i: number, patch: Partial<VoiceOverLine>) =>
