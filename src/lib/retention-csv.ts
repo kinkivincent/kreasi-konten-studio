@@ -40,7 +40,8 @@ function parseTime(value: string): number | null {
   if (/^\d+(?:\.\d+)?$/.test(clean)) return Number(clean);
   const parts = clean.split(":").map(Number);
   if (parts.length < 2 || parts.length > 3 || parts.some((part) => !Number.isFinite(part))) return null;
-  if (parts.some((part) => part < 0 || part >= 60) && parts.length > 2) return null;
+  if (parts.some((part) => part < 0) || parts[parts.length - 1] >= 60) return null;
+  if (parts.length === 3 && parts[1] >= 60) return null;
   return parts.length === 3
     ? parts[0] * 3600 + parts[1] * 60 + parts[2]
     : parts[0] * 60 + parts[1];
@@ -66,11 +67,13 @@ export function parseRetentionCsv(csv: string): RetentionCsvResult {
   const timeIndex = headers.findIndex((header) =>
     ["elapsed video time", "video time", "time", "timestamp", "elapsed time"].includes(header),
   );
-  const retentionIndex = headers.findIndex((header) =>
-    ["absolute audience retention", "audience retention", "retention", "retention percent", "retention percentage"].includes(header),
+  const retentionIndex = headers.findIndex(
+    (header) => header === "absolute audience retention",
   );
   if (timeIndex < 0 || retentionIndex < 0) {
-    throw new Error("Kolom waktu dan Absolute audience retention tidak ditemukan. Gunakan ekspor retensi absolut YouTube Studio.");
+    throw new Error(
+      "Kolom waktu dan header persis 'Absolute audience retention' wajib tersedia. Kolom 'Relative audience retention' atau 'retention' generik tidak dapat dipastikan sebagai retensi absolut.",
+    );
   }
 
   const points: RetentionPoint[] = [];
