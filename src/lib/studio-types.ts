@@ -112,6 +112,21 @@ export type YoutubePackage = {
   scheduledAt: string;
 };
 
+export type EditClip = {
+  sceneNumber: number;
+  trimStartSec: number;
+  trimEndSec: number;
+  transition: string;
+  subtitle: string;
+  audioNote: string;
+};
+export type EditPlan = {
+  clips: EditClip[];
+  musicNote: string;
+  exportFormat: "9:16" | "16:9" | "1:1";
+  frameRate: "24" | "25" | "30" | "60";
+};
+
 export type PlanStatus = "draft" | "in-progress" | "ready" | "published";
 export type PlanItem = {
   id: string;
@@ -148,6 +163,8 @@ export type Project = {
   plan?: PlanItem[];
   /** Saved YouTube publishing metadata; does not imply direct YouTube publishing. */
   youtubePackage?: YoutubePackage | null;
+  /** Editable clip decisions; does not represent a rendered video file. */
+  editPlan?: EditPlan | null;
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };
