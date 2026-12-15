@@ -77,7 +77,7 @@ const STYLES = [
 const wordCount = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 
 function ScriptWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [duration, setDurationState] = useState<Duration>(
     (DURATIONS.find((d) => Number(d.value) === active?.targetDurationSec)?.value ??
       "60") as Duration,
@@ -107,7 +107,7 @@ function ScriptWorkspace() {
       notes,
       creatorVoiceProfile: hasVoiceProfile ? voiceProfile : undefined,
     });
-    if (res) updateActive({ script: res });
+    if (res) updateProject(active.id, { script: res });
   };
 
   const setScript = (patch: Partial<Script>) =>
