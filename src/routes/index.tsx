@@ -30,13 +30,13 @@ export const Route = createFileRoute("/")({
       {
         name: "description",
         content:
-          "Produksi video pendek Oren Shorts dan Mukbang Studio: dari ide cerita sampai prompt, voice-over, dan SEO dengan AI.",
+          "Produksi video pendek Oyen Shorts dan Mukbang Studio: dari ide cerita sampai prompt, voice-over, dan SEO dengan AI.",
       },
       { property: "og:title", content: "Dashboard — Studio Konten AI" },
       {
         property: "og:description",
         content:
-          "Studio Oren Shorts & Mukbang Studio: ide cerita, naskah, adegan, prompt gambar & video, voice-over, dan SEO.",
+          "Studio Oyen Shorts & Mukbang Studio: ide cerita, naskah, adegan, prompt gambar & video, voice-over, dan SEO.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -81,7 +81,7 @@ function Dashboard() {
             Studio Konten AI
           </p>
           <h1 className="mt-2 font-display text-5xl leading-[0.9] tracking-wide md:text-7xl">
-            Oren & Mukbang, <span className="text-gradient-ember">satu studio.</span>
+            Oyen & Mukbang, <span className="text-gradient-ember">satu studio.</span>
           </h1>
           <p className="mt-4 max-w-lg text-sm text-muted-foreground md:text-base">
             Produksi YouTube Shorts berbahasa Indonesia: ide cerita, naskah, adegan, prompt gambar &
@@ -138,7 +138,7 @@ function Dashboard() {
             ))}
           </div>
           <span className="mt-4 flex items-center gap-1 text-sm font-semibold text-primary">
-            Lihat riwayat{" "}
+            Lihat riwayat
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </span>
         </Link>
@@ -335,7 +335,7 @@ function NicheStudioCard({ nicheKey, image }: { nicheKey: "oren" | "mukbang"; im
       <img
         src={image}
         alt={
-          nicheKey === "oren" ? "Oren, anak kucing oranye bersyal merah" : "Hidangan mukbang pedas"
+          nicheKey === "oren" ? "Oyen, anak kucing oranye bersyal merah" : "Hidangan mukbang pedas"
         }
         width={1280}
         height={768}
