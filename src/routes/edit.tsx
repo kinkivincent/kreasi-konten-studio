@@ -312,8 +312,7 @@ function EditWorkspace() {
               </div>
             ) : (
               <p className="py-6 text-center text-sm text-muted-foreground">
-                Semua klip dihapus dari timeline. Tambahkan kembali dari daftar
-                adegan.
+                Semua klip dihapus dari timeline. Tambahkan kembali dari daftar adegan.
               </p>
             )}
           </Panel>
