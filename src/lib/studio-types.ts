@@ -127,6 +127,17 @@ export type EditPlan = {
   frameRate: "24" | "25" | "30" | "60";
 };
 
+export type YoutubeChapter = {
+  id: string;
+  startSec: number;
+  title: string;
+};
+export type YoutubeChapters = {
+  videoTitle: string;
+  durationSec: number;
+  chapters: YoutubeChapter[];
+};
+
 export type YoutubeCommentStatus = "new" | "drafted" | "replied" | "ignored";
 export type YoutubeCommentItem = {
   id: string;
@@ -209,6 +220,8 @@ export type Project = {
   youtubeAudit?: YoutubeAudit | null;
   /** Manually tracked comments and reply drafts; not a live YouTube inbox. */
   youtubeComments?: YoutubeCommentItem[];
+  /** Manual chapter timestamps for long-form YouTube videos. */
+  youtubeChapters?: YoutubeChapters | null;
   ideasReview?: ConsistencyReview | undefined;
   scenesReview?: ConsistencyReview | undefined;
 };
