@@ -9,7 +9,10 @@ export const Route = createFileRoute("/shorts")({
   head: () => ({
     meta: [
       { title: "YT Shorts — Studio Konten AI" },
-      { name: "description", content: "Periksa kesiapan format, durasi, hook, adegan, dan aset YouTube Shorts." },
+      {
+        name: "description",
+        content: "Periksa kesiapan format, durasi, hook, adegan, dan aset YouTube Shorts.",
+      },
     ],
   }),
   component: () => (
@@ -108,7 +111,9 @@ function ShortsWorkspace() {
       <div className="grid gap-3 sm:grid-cols-3">
         <Panel>
           <p className="text-xs text-muted-foreground">Checklist selesai</p>
-          <p className="mt-1 text-3xl font-semibold">{passed}/{checks.length}</p>
+          <p className="mt-1 text-3xl font-semibold">
+            {passed}/{checks.length}
+          </p>
         </Panel>
         <Panel>
           <p className="text-xs text-muted-foreground">Durasi target</p>
@@ -153,11 +158,11 @@ function ShortsWorkspace() {
         Math.abs(sceneDuration - active.targetDurationSec) >
           Math.max(5, active.targetDurationSec * 0.2) && (
             <Panel title="Periksa durasi adegan">
-              <p className="text-sm text-muted-foreground">
-                Total durasi breakdown berbeda cukup jauh dari durasi target. Sesuaikan timing adegan
-                sebelum produksi.
-              </p>
-            </Panel>
+            <p className="text-sm text-muted-foreground">
+              Total durasi breakdown berbeda cukup jauh dari durasi target. Sesuaikan timing adegan
+              sebelum produksi.
+            </p>
+          </Panel>
           )}
 
       <Panel title="Ekspor laporan preflight">
