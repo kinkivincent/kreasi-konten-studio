@@ -62,7 +62,7 @@ const TOOLS = [
 ] as const;
 
 function VideoWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [tool, setTool] = useState<(typeof TOOLS)[number]>("Generator video AI umum");
   const { run, loading } = useAiAction(generateVideoPrompts, videoPromptsInput);
   if (!active) return null;
@@ -79,7 +79,7 @@ function VideoWorkspace() {
         prompt: p.prompt,
       })),
     });
-    if (res) updateActive({ videoPrompts: res.prompts });
+    if (res) updateProject(active.id, { videoPrompts: res.prompts });
   };
 
   const all = active.videoPrompts
