@@ -37,3 +37,8 @@ jobs:
         run: bun run lint
       - name: Build application
         run: bun run build
+      - name: Type check
+        run: bun run typecheck
+      - name: Dependency audit (production, informational)
+        run: bun audit --prod
+        continue-on-error: true
