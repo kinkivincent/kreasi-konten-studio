@@ -11,13 +11,22 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdeganRouteImport } from './routes/adegan'
+import { Route as AuditRouteImport } from './routes/audit'
+import { Route as ChaptersRouteImport } from './routes/chapters'
+import { Route as CommentRouteImport } from './routes/comment'
+import { Route as EditRouteImport } from './routes/edit'
 import { Route as IdeRouteImport } from './routes/ide'
 import { Route as NaskahRouteImport } from './routes/naskah'
+import { Route as PackageRouteImport } from './routes/package'
+import { Route as PlanRouteImport } from './routes/plan'
 import { Route as PromptGambarRouteImport } from './routes/prompt-gambar'
 import { Route as PromptVideoRouteImport } from './routes/prompt-video'
+import { Route as RetentionRouteImport } from './routes/retention'
 import { Route as RiwayatRouteImport } from './routes/riwayat'
 import { Route as SeoRouteImport } from './routes/seo'
+import { Route as ShortsRouteImport } from './routes/shorts'
 import { Route as ThumbnailRouteImport } from './routes/thumbnail'
+import { Route as ViralRouteImport } from './routes/viral'
 import { Route as VoiceOverRouteImport } from './routes/voice-over'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,6 +39,26 @@ const AdeganRoute = AdeganRouteImport.update({
   path: '/adegan',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuditRoute = AuditRouteImport.update({
+  id: '/audit',
+  path: '/audit',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ChaptersRoute = ChaptersRouteImport.update({
+  id: '/chapters',
+  path: '/chapters',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CommentRoute = CommentRouteImport.update({
+  id: '/comment',
+  path: '/comment',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EditRoute = EditRouteImport.update({
+  id: '/edit',
+  path: '/edit',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IdeRoute = IdeRouteImport.update({
   id: '/ide',
   path: '/ide',
@@ -38,6 +67,16 @@ const IdeRoute = IdeRouteImport.update({
 const NaskahRoute = NaskahRouteImport.update({
   id: '/naskah',
   path: '/naskah',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PackageRoute = PackageRouteImport.update({
+  id: '/package',
+  path: '/package',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PlanRoute = PlanRouteImport.update({
+  id: '/plan',
+  path: '/plan',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PromptGambarRoute = PromptGambarRouteImport.update({
@@ -50,6 +89,11 @@ const PromptVideoRoute = PromptVideoRouteImport.update({
   path: '/prompt-video',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RetentionRoute = RetentionRouteImport.update({
+  id: '/retention',
+  path: '/retention',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RiwayatRoute = RiwayatRouteImport.update({
   id: '/riwayat',
   path: '/riwayat',
@@ -60,9 +104,19 @@ const SeoRoute = SeoRouteImport.update({
   path: '/seo',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ShortsRoute = ShortsRouteImport.update({
+  id: '/shorts',
+  path: '/shorts',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ThumbnailRoute = ThumbnailRouteImport.update({
   id: '/thumbnail',
   path: '/thumbnail',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ViralRoute = ViralRouteImport.update({
+  id: '/viral',
+  path: '/viral',
   getParentRoute: () => rootRouteImport,
 } as any)
 const VoiceOverRoute = VoiceOverRouteImport.update({
@@ -74,38 +128,65 @@ const VoiceOverRoute = VoiceOverRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/adegan': typeof AdeganRoute
+  '/audit': typeof AuditRoute
+  '/chapters': typeof ChaptersRoute
+  '/comment': typeof CommentRoute
+  '/edit': typeof EditRoute
   '/ide': typeof IdeRoute
   '/naskah': typeof NaskahRoute
+  '/package': typeof PackageRoute
+  '/plan': typeof PlanRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/retention': typeof RetentionRoute
   '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
+  '/shorts': typeof ShortsRoute
   '/thumbnail': typeof ThumbnailRoute
+  '/viral': typeof ViralRoute
   '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/adegan': typeof AdeganRoute
+  '/audit': typeof AuditRoute
+  '/chapters': typeof ChaptersRoute
+  '/comment': typeof CommentRoute
+  '/edit': typeof EditRoute
   '/ide': typeof IdeRoute
   '/naskah': typeof NaskahRoute
+  '/package': typeof PackageRoute
+  '/plan': typeof PlanRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/retention': typeof RetentionRoute
   '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
+  '/shorts': typeof ShortsRoute
   '/thumbnail': typeof ThumbnailRoute
+  '/viral': typeof ViralRoute
   '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/adegan': typeof AdeganRoute
+  '/audit': typeof AuditRoute
+  '/chapters': typeof ChaptersRoute
+  '/comment': typeof CommentRoute
+  '/edit': typeof EditRoute
   '/ide': typeof IdeRoute
   '/naskah': typeof NaskahRoute
+  '/package': typeof PackageRoute
+  '/plan': typeof PlanRoute
   '/prompt-gambar': typeof PromptGambarRoute
   '/prompt-video': typeof PromptVideoRoute
+  '/retention': typeof RetentionRoute
   '/riwayat': typeof RiwayatRoute
   '/seo': typeof SeoRoute
+  '/shorts': typeof ShortsRoute
   '/thumbnail': typeof ThumbnailRoute
+  '/viral': typeof ViralRoute
   '/voice-over': typeof VoiceOverRoute
 }
 export interface FileRouteTypes {
@@ -113,50 +194,86 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/adegan'
+    | '/audit'
+    | '/chapters'
+    | '/comment'
+    | '/edit'
     | '/ide'
     | '/naskah'
+    | '/package'
+    | '/plan'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/retention'
     | '/riwayat'
     | '/seo'
+    | '/shorts'
     | '/thumbnail'
+    | '/viral'
     | '/voice-over'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/adegan'
+    | '/audit'
+    | '/chapters'
+    | '/comment'
+    | '/edit'
     | '/ide'
     | '/naskah'
+    | '/package'
+    | '/plan'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/retention'
     | '/riwayat'
     | '/seo'
+    | '/shorts'
     | '/thumbnail'
+    | '/viral'
     | '/voice-over'
   id:
     | '__root__'
     | '/'
     | '/adegan'
+    | '/audit'
+    | '/chapters'
+    | '/comment'
+    | '/edit'
     | '/ide'
     | '/naskah'
+    | '/package'
+    | '/plan'
     | '/prompt-gambar'
     | '/prompt-video'
+    | '/retention'
     | '/riwayat'
     | '/seo'
+    | '/shorts'
     | '/thumbnail'
+    | '/viral'
     | '/voice-over'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdeganRoute: typeof AdeganRoute
+  AuditRoute: typeof AuditRoute
+  ChaptersRoute: typeof ChaptersRoute
+  CommentRoute: typeof CommentRoute
+  EditRoute: typeof EditRoute
   IdeRoute: typeof IdeRoute
   NaskahRoute: typeof NaskahRoute
+  PackageRoute: typeof PackageRoute
+  PlanRoute: typeof PlanRoute
   PromptGambarRoute: typeof PromptGambarRoute
   PromptVideoRoute: typeof PromptVideoRoute
+  RetentionRoute: typeof RetentionRoute
   RiwayatRoute: typeof RiwayatRoute
   SeoRoute: typeof SeoRoute
+  ShortsRoute: typeof ShortsRoute
   ThumbnailRoute: typeof ThumbnailRoute
+  ViralRoute: typeof ViralRoute
   VoiceOverRoute: typeof VoiceOverRoute
 }
 
@@ -176,6 +293,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdeganRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/audit': {
+      id: '/audit'
+      path: '/audit'
+      fullPath: '/audit'
+      preLoaderRoute: typeof AuditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/chapters': {
+      id: '/chapters'
+      path: '/chapters'
+      fullPath: '/chapters'
+      preLoaderRoute: typeof ChaptersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/comment': {
+      id: '/comment'
+      path: '/comment'
+      fullPath: '/comment'
+      preLoaderRoute: typeof CommentRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/edit': {
+      id: '/edit'
+      path: '/edit'
+      fullPath: '/edit'
+      preLoaderRoute: typeof EditRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ide': {
       id: '/ide'
       path: '/ide'
@@ -188,6 +333,20 @@ declare module '@tanstack/react-router' {
       path: '/naskah'
       fullPath: '/naskah'
       preLoaderRoute: typeof NaskahRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/package': {
+      id: '/package'
+      path: '/package'
+      fullPath: '/package'
+      preLoaderRoute: typeof PackageRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/plan': {
+      id: '/plan'
+      path: '/plan'
+      fullPath: '/plan'
+      preLoaderRoute: typeof PlanRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/prompt-gambar': {
@@ -204,6 +363,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PromptVideoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/retention': {
+      id: '/retention'
+      path: '/retention'
+      fullPath: '/retention'
+      preLoaderRoute: typeof RetentionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/riwayat': {
       id: '/riwayat'
       path: '/riwayat'
@@ -218,11 +384,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SeoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/shorts': {
+      id: '/shorts'
+      path: '/shorts'
+      fullPath: '/shorts'
+      preLoaderRoute: typeof ShortsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/thumbnail': {
       id: '/thumbnail'
       path: '/thumbnail'
       fullPath: '/thumbnail'
       preLoaderRoute: typeof ThumbnailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/viral': {
+      id: '/viral'
+      path: '/viral'
+      fullPath: '/viral'
+      preLoaderRoute: typeof ViralRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/voice-over': {
@@ -238,13 +418,22 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdeganRoute: AdeganRoute,
+  AuditRoute: AuditRoute,
+  ChaptersRoute: ChaptersRoute,
+  CommentRoute: CommentRoute,
+  EditRoute: EditRoute,
   IdeRoute: IdeRoute,
   NaskahRoute: NaskahRoute,
+  PackageRoute: PackageRoute,
+  PlanRoute: PlanRoute,
   PromptGambarRoute: PromptGambarRoute,
   PromptVideoRoute: PromptVideoRoute,
+  RetentionRoute: RetentionRoute,
   RiwayatRoute: RiwayatRoute,
   SeoRoute: SeoRoute,
+  ShortsRoute: ShortsRoute,
   ThumbnailRoute: ThumbnailRoute,
+  ViralRoute: ViralRoute,
   VoiceOverRoute: VoiceOverRoute,
 }
 export const routeTree = rootRouteImport
