@@ -103,7 +103,13 @@ export const SCHEMAS = {
   }),
 } satisfies Record<string, JsonSchema>;
 
-const GEMINI_MODEL = "gemini-3.8-flash";
+const DEFAULT_GEMINI_MODEL = "gemini-3.8-flash";
+
+/** Optional model override; default remains gemini-3.8-flash. */
+function geminiModel(): string {
+  const override = process.env["GEMINI_MODEL"]?.trim();
+  return override && /^[A-Za-z0-9._-]{1,80}$/.test(override) ? override : DEFAULT_GEMINI_MODEL;
+}
 
 class RefusalError extends Error {}
 class GeminiHttpError extends Error {
@@ -173,7 +179,7 @@ export async function runAiTask<T>(
       error: "GEMINI_API_KEY belum diatur. Tambahkan secret tersebut lalu coba lagi.",
     };
   try {
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${geminiModel()}:generateContent`;
     const send = () =>
       fetch(url, {
         method: "POST",
@@ -193,7 +199,7 @@ export async function runAiTask<T>(
     for (let attempt = 0; !res.ok; attempt++) {
       const body = await res.text();
       console.error(
-        `[ai] gemini ${name} HTTP ${res.status} (attempt ${attempt + 1}, model ${GEMINI_MODEL}): ${googleMessage(body)}`,
+        `[ai] gemini ${name} HTTP ${res.status} (attempt ${attempt + 1}, model ${geminiModel()}): ${googleMessage(body)}`,
       );
       if (res.status !== 503 || attempt >= RETRY_DELAYS_MS.length)
         throw new GeminiHttpError(res.status, body);

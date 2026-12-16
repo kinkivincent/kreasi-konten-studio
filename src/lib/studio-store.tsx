@@ -32,6 +32,7 @@ type StudioStore = {
   deleteProject: (id: string) => void;
   renameProject: (id: string, name: string) => void;
   updateActive: (patch: Partial<Project> | ((p: Project) => Partial<Project>)) => void;
+  updateProject: (id: string, patch: Partial<Project> | ((p: Project) => Partial<Project>)) => void;
 };
 
 const defaultTarget: DailyTarget = { oren: DEFAULT_DAILY_TARGET, mukbang: DEFAULT_DAILY_TARGET };
@@ -127,6 +128,17 @@ export function StudioProvider({ children }: { children: ReactNode }) {
     }));
   }, []);
 
+  const updateProject = useCallback<StudioStore["updateProject"]>((id, patch) => {
+    setState((s) => ({
+      ...s,
+      projects: s.projects.map((p) => {
+        if (p.id !== id) return p;
+        const next = typeof patch === "function" ? patch(p) : patch;
+        return { ...p, ...next, updatedAt: Date.now() };
+      }),
+    }));
+  }, []);
+
   const updateActive = useCallback<StudioStore["updateActive"]>((patch) => {
     setState((s) => ({
       ...s,
@@ -152,6 +164,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       deleteProject,
       renameProject,
       updateActive,
+      updateProject,
     }),
     [
       hydrated,
@@ -164,6 +177,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
       deleteProject,
       renameProject,
       updateActive,
+      updateProject,
     ],
   );
 

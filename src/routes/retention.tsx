@@ -1,3 +1,5 @@
+/* eslint-disable prettier/prettier */
+import { useRef } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { LineChart, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -7,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Field, PageHeader, Panel, ProjectWorkspace } from "@/components/studio/workspace";
 import { useStudio } from "@/lib/studio-store";
 import type { RetentionAnalysis, RetentionPoint } from "@/lib/studio-types";
+import { parseRetentionCsv } from "@/lib/retention-csv";
 
 export const Route = createFileRoute("/retention")({
   head: () => ({
@@ -51,6 +54,8 @@ function formatTime(seconds: number) {
 
 function RetentionWorkspace() {
   const { active, updateActive } = useStudio();
+  const activeIdRef = useRef(active?.id);
+  activeIdRef.current = active?.id;
   const analysis = active?.retentionAnalysis ?? null;
   const points = analysis?.points ?? EMPTY_POINTS;
 
@@ -96,9 +101,14 @@ function RetentionWorkspace() {
   };
 
   const sortedPoints = [...points].sort((a, b) => a.timeSec - b.timeSec);
-  const largestDrop = sortedPoints.slice(1).reduce(
+  const largestDrop = sortedPoints.slice(1).reduce<{
+    drop: number;
+    from: RetentionPoint | null;
+    to: RetentionPoint | null;
+  }>(
     (worst, point, index) => {
       const previous = sortedPoints[index];
+      if (!previous) return worst;
       const drop = previous.retentionPercent - point.retentionPercent;
       return drop > worst.drop ? { drop, from: previous, to: point } : worst;
     },
@@ -145,7 +155,38 @@ function RetentionWorkspace() {
           <p className="mb-4 text-sm text-muted-foreground">
             Buat lembar analisis untuk proyek ini. Anda dapat mengisi metrik dan titik kurva
             berdasarkan laporan YouTube Analytics.
-          </p>
+          </p>          <div className="mb-4 space-y-2">
+            <p className="text-sm font-medium">Atau impor CSV retensi absolut langsung</p>
+            <Input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Impor CSV retensi YouTube"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const projectId = active.id;
+                try {
+                  const fileText = await file.text();
+                  if (activeIdRef.current !== projectId) {
+                    toast.error("Proyek aktif berubah. Impor CSV dibatalkan agar data tidak tertukar.");
+                    return;
+                  }
+                  const imported = parseRetentionCsv(fileText);
+                  save({
+                    ...initialAnalysis(active.youtubePackage?.title || active.name),
+                    durationSec: imported.durationSec,
+                    points: imported.points,
+                  });
+                  toast.success("Berhasil mengimpor " + imported.importedRows + " titik retensi");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "CSV tidak dapat dibaca");
+                } finally {
+                  event.target.value = "";
+                }
+              }}
+            />
+            <p className="text-xs text-muted-foreground">Wajib memiliki kolom "Absolute audience retention". Impor akan membuat lembar analisis baru.</p>
+          </div>
           <Button
             variant="hero"
             onClick={() => {
@@ -171,6 +212,41 @@ function RetentionWorkspace() {
               Reset lembar
             </Button>
           </div>
+
+          <Panel title="Impor kurva dari YouTube Studio">
+            <p className="mb-3 text-sm text-muted-foreground">
+              Unggah CSV ekspor retensi absolut. Sistem membaca kolom waktu dan Absolute audience retention,
+              lalu mengganti titik kurva manual pada proyek ini.
+            </p>
+            <Input
+              type="file"
+              accept=".csv,text/csv"
+              aria-label="Impor CSV retensi YouTube"
+              onChange={async (event) => {
+                const file = event.target.files?.[0];
+                if (!file) return;
+                const projectId = active.id;
+                try {
+                  const fileText = await file.text();
+                  if (activeIdRef.current !== projectId) {
+                    toast.error("Proyek aktif berubah. Impor CSV dibatalkan agar data tidak tertukar.");
+                    return;
+                  }
+                  const imported = parseRetentionCsv(fileText);
+                  const base = analysis ?? initialAnalysis(active.youtubePackage?.title || active.name);
+                  save({ ...base, durationSec: imported.durationSec, points: imported.points });
+                  toast.success("Berhasil mengimpor " + imported.importedRows + " titik retensi");
+                } catch (error) {
+                  toast.error(error instanceof Error ? error.message : "CSV tidak dapat dibaca");
+                } finally {
+                  event.target.value = "";
+                }
+              }}
+            />
+            <p className="mt-2 text-xs text-muted-foreground">
+              Relative audience retention tidak diimpor karena skalanya berbeda dari retensi absolut.
+            </p>
+          </Panel>
 
           <Panel title="Metrik video">
             <div className="grid gap-4 md:grid-cols-2">
@@ -266,8 +342,7 @@ function RetentionWorkspace() {
                   <Field label="Retensi (%)">
                     <Input
                       type="number"
-                      min="0"
-                      max="100"
+                      min="0"                      max="100"
                       step="0.1"
                       value={point.retentionPercent}
                       onChange={(event) =>

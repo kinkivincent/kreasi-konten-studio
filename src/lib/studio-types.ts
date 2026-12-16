@@ -27,6 +27,15 @@ export type Idea = {
 };
 
 export type ScriptSegment = { label: string; timing: string; text: string; visualNote: string };
+export type CreatorVoiceProfile = {
+  tone: string;
+  pacing: string;
+  vocabulary: string;
+  signaturePhrases: string;
+  avoidWords: string;
+  ctaStyle: string;
+};
+
 export type Script = {
   title: string;
   hook: string;
@@ -202,6 +211,8 @@ export type Project = {
   ideas: Idea[];
   selectedIdea: Idea | null;
   script: Script | null;
+  /** Per-project creator voice settings; optional for older local projects. */
+  creatorVoiceProfile?: CreatorVoiceProfile;
   scenes: Scene[];
   imagePrompts: ImagePrompt[];
   videoPrompts: VideoPrompt[];
@@ -274,6 +285,16 @@ export const scriptInput = z.object({
   format: text(60),
   style: text(100),
   notes: text(1000),
+  creatorVoiceProfile: z
+    .object({
+      tone: text(160),
+      pacing: text(160),
+      vocabulary: text(240),
+      signaturePhrases: text(240),
+      avoidWords: text(240),
+      ctaStyle: text(160),
+    })
+    .optional(),
 });
 
 const sceneRef = z.object({

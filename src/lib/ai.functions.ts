@@ -166,7 +166,9 @@ Hook awal: ${i.hook}
 Angle: ${i.angle}
 ${arc}
 Gaya penyampaian: ${data.style || "storytelling cepat dan padat"}
+Profil suara kreator: ${data.creatorVoiceProfile ? JSON.stringify(data.creatorVoiceProfile) : "belum diatur"}
 Catatan tambahan: ${data.notes || "-"}
+Ikuti tone, ritme, diksi, frasa khas, kata yang dihindari, dan gaya CTA sesuai profil bila diisi.
 Ikuti alur ide apa adanya (jangan menambah konflik baru yang tidak diselesaikan).${i.climax ? `\nKlimaks: ${i.climax}` : ""}${i.resolution ? `\nPenyelesaian konflik: ${i.resolution}` : ""}${i.continuityNotes ? `\nHarus tetap konsisten: ${i.continuityNotes}` : ""}
 Struktur: hook (≤3 detik), sekitar ${segs} segmen isi dengan label (mis. Setup, Konflik, Twist, Payoff) dan timing (mis. "0:03–0:12") yang menutupi seluruh ${data.durationSec} detik tanpa celah atau tumpang tindih, lalu CTA singkat. Semua peristiwa penting dari awal sampai ending harus ada. Tiap segmen beri catatan visual singkat.`,
       ),

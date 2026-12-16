@@ -79,7 +79,7 @@ const LAYOUTS: readonly { value: ThumbLayout; label: string }[] = [
 const DEFAULT_PALETTE: [string, string, string] = ["#1a1410", "#c2410c", "#fde047"];
 
 function ThumbWorkspace() {
-  const { active, updateActive } = useStudio();
+  const { active, updateActive, updateProject } = useStudio();
   const [title, setTitle] = useState(active?.script?.title ?? active?.selectedIdea?.title ?? "");
   const [summary, setSummary] = useState(active?.selectedIdea?.angle ?? "");
   const [style, setStyle] = useState<(typeof STYLES)[number]>("Kontras tinggi ekspresif");
@@ -95,7 +95,7 @@ function ThumbWorkspace() {
   const generate = async () => {
     const res = await run({ niche: nicheOf(active), title, summary, style });
     if (res) {
-      updateActive({ thumbnails: res.concepts });
+      updateProject(active.id, { thumbnails: res.concepts });
       setSelected(0);
       setDesign((d) => ({ ...fromConcept(res.concepts[0], title), bgImage: d.bgImage }));
     }

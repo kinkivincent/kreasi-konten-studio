@@ -44,7 +44,7 @@ function ViralWorkspace() {
       (idea) =>
         !searchTerm ||
         [idea.title, idea.hook, idea.premise, idea.angle].some((value) =>
-          value.toLowerCase().includes(searchTerm),
+          (value ?? "").toLowerCase().includes(searchTerm),
         ),
     )
     .sort((a, b) =>

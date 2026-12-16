@@ -78,7 +78,7 @@ const STORY_MODE_LABELS = [
 ] as const satisfies readonly { value: (typeof STORY_MODES)[number]; label: string }[];
 
 function IdeaWorkspace() {
-  const { active, projects, updateActive, createProjectFromIdea } = useStudio();
+  const { active, projects, updateActive, updateProject, createProjectFromIdea } = useStudio();
   const [topic, setTopic] = useState(active?.niche ?? "");
   const [theme, setTheme] = useState<string>(AUTO_THEME);
   const [audience, setAudience] = useState("");
@@ -130,7 +130,11 @@ function IdeaWorkspace() {
       history,
     });
     if (res)
-      updateActive({ ideas: res.ideas, ideasReview: res.review, niche: topic || active.niche });
+      updateProject(active.id, {
+        ideas: res.ideas,
+        ideasReview: res.review,
+        niche: topic || active.niche,
+      });
   };
 
   const select = (idea: Idea) => updateActive({ selectedIdea: idea });

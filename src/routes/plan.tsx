@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -65,6 +65,13 @@ function PlanWorkspace() {
   const [date, setDate] = useState(localDate());
   const [format, setFormat] = useState(active?.videoFormat ?? "YouTube Shorts 9:16");
   const [notes, setNotes] = useState("");
+
+  useEffect(() => {
+    setTitle(active?.script?.title ?? active?.selectedIdea?.title ?? "");
+    setDate(localDate());
+    setFormat(active?.videoFormat ?? "YouTube Shorts 9:16");
+    setNotes("");
+  }, [active?.id]);
 
   if (!active) return null;
 
