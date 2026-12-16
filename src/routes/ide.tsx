@@ -130,7 +130,11 @@ function IdeaWorkspace() {
       history,
     });
     if (res)
-      updateProject(active.id, { ideas: res.ideas, ideasReview: res.review, niche: topic || active.niche });
+      updateProject(active.id, {
+        ideas: res.ideas,
+        ideasReview: res.review,
+        niche: topic || active.niche,
+      });
   };
 
   const select = (idea: Idea) => updateActive({ selectedIdea: idea });
