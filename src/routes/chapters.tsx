@@ -63,7 +63,7 @@ function ChaptersWorkspace() {
 
   const addChapter = () => {
     if (!data) return;
-    const nextStart = sorted.length ? sorted[sorted.length - 1].startSec + 30 : 0;
+    const nextStart = sorted.length ? (sorted.at(-1)?.startSec ?? 0) + 30 : 0;
     if (nextStart >= data.durationSec) {
       toast.error("Tidak ada ruang waktu lagi untuk chapter baru");
       return;
