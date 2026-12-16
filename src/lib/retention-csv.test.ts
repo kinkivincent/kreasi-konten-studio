@@ -19,7 +19,7 @@ describe("parseRetentionCsv", () => {
     const result = parseRetentionCsv(
       'Elapsed video time;Absolute audience retention;Note\n"0:00";"100,0%";"start; intro"\n"0:10";"75,5%";"drop"',
     );
-    expect(result.points[1].retentionPercent).toBe(75.5);
+    expect(result.points[1]?.retentionPercent).toBe(75.5);
   });
 
   it("rejects relative retention instead of treating it as absolute", () => {
