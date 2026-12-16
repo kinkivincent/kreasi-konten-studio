@@ -47,8 +47,11 @@ export function parseTranscriptCaptions(source: string): TranscriptEditResult {
     if (!timeLine) continue;
     const match = timeLine.match(timestampPattern);
     if (!match) continue;
-    const startSec = timestampToSeconds(match[1]);
-    const endSec = timestampToSeconds(match[2]);
+    const startRaw = match[1];
+    const endRaw = match[2];
+    if (!startRaw || !endRaw) continue;
+    const startSec = timestampToSeconds(startRaw);
+    const endSec = timestampToSeconds(endRaw);
     const timeIndex = lines.indexOf(timeLine);
     const cueText = cleanCueText(lines.slice(timeIndex + 1).join(" "));
     if (startSec === null || endSec === null || endSec <= startSec || !cueText) continue;
@@ -60,6 +63,7 @@ export function parseTranscriptCaptions(source: string): TranscriptEditResult {
   const suggestions: TranscriptEditSuggestion[] = [];
   for (let index = 0; index < cues.length; index += 1) {
     const cue = cues[index];
+    if (!cue) continue;
     const previous = cues[index - 1];
     if (previous) {
       const gap = cue.startSec - previous.endSec;
