@@ -101,9 +101,14 @@ function RetentionWorkspace() {
   };
 
   const sortedPoints = [...points].sort((a, b) => a.timeSec - b.timeSec);
-  const largestDrop = sortedPoints.slice(1).reduce(
+  const largestDrop = sortedPoints.slice(1).reduce<{
+    drop: number;
+    from: RetentionPoint | null;
+    to: RetentionPoint | null;
+  }>(
     (worst, point, index) => {
       const previous = sortedPoints[index];
+      if (!previous) return worst;
       const drop = previous.retentionPercent - point.retentionPercent;
       return drop > worst.drop ? { drop, from: previous, to: point } : worst;
     },
