@@ -16,7 +16,7 @@ describe("parseTranscriptCaptions", () => {
     const result = parseTranscriptCaptions(
       "WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n<v Speaker>Halo <b>dunia</b>!</v>",
     );
-    expect(result.cues[0].text).toBe("Halo dunia!");
+    expect(result.cues[0]?.text).toBe("Halo dunia!");
   });
 
   it("rejects files without valid timed captions", () => {
