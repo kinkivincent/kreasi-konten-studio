@@ -12,9 +12,9 @@ function splitCsvLine(line: string, delimiter: string): string[] {
   let cell = "";
   let quoted = false;
   for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
+    const char = line.charAt(i);
     if (char === '"') {
-      if (quoted && line[i + 1] === '"') {
+      if (quoted && line.charAt(i + 1) === '"') {
         cell += '"';
         i += 1;
       } else quoted = !quoted;
@@ -31,7 +31,7 @@ function detectDelimiter(line: string): string {
   const candidates = [",", ";", "\t"];
   return candidates
     .map((delimiter) => ({ delimiter, count: splitCsvLine(line, delimiter).length }))
-    .sort((a, b) => b.count - a.count)[0].delimiter;
+    .sort((a, b) => b.count - a.count)[0]?.delimiter ?? ",";
 }
 
 function parseTime(value: string): number | null {
@@ -43,11 +43,13 @@ function parseTime(value: string): number | null {
   }
   const parts = clean.split(":").map(Number);
   if (parts.length < 2 || parts.length > 3 || parts.some((part) => !Number.isFinite(part))) return null;
-  if (parts.some((part) => part < 0) || parts[parts.length - 1] >= 60) return null;
-  if (parts.length === 3 && parts[1] >= 60) return null;
-  return parts.length === 3
-    ? parts[0] * 3600 + parts[1] * 60 + parts[2]
-    : parts[0] * 60 + parts[1];
+  const seconds = parts.at(-1);
+  const minutes = parts.length >= 2 ? parts.at(-2) : undefined;
+  const hours = parts.length === 3 ? parts[0] : 0;
+  if (seconds === undefined || minutes === undefined) return null;
+  if (seconds < 0 || seconds >= 60 || minutes < 0 || (parts.length === 3 && minutes >= 60)) return null;
+  if (hours === undefined || hours < 0) return null;
+  return parts.length === 3 ? hours * 3600 + minutes * 60 + seconds : minutes * 60 + seconds;
 }
 
 function parsePercent(value: string): number | null {
@@ -65,8 +67,8 @@ export function parseRetentionCsv(csv: string): RetentionCsvResult {
   const lines = csv.replace(/^\uFEFF/, "").split(/\r?\n/).filter((line) => line.trim());
   if (lines.length < 2) throw new Error("CSV harus memiliki header dan minimal satu baris data.");
 
-  const delimiter = detectDelimiter(lines[0]);
-  const headers = splitCsvLine(lines[0], delimiter).map(normalizeHeader);
+  const delimiter = detectDelimiter(lines[0] ?? "");
+  const headers = splitCsvLine(lines[0] ?? "", delimiter).map(normalizeHeader);
   const timeIndex = headers.findIndex((header) =>
     ["elapsed video time", "video time", "time", "timestamp", "elapsed time"].includes(header),
   );
@@ -95,7 +97,7 @@ export function parseRetentionCsv(csv: string): RetentionCsvResult {
   }
   return {
     points: deduplicated,
-    durationSec: Math.max(1, Math.ceil(deduplicated[deduplicated.length - 1].timeSec)),
+    durationSec: Math.max(1, Math.ceil((deduplicated.at(-1)?.timeSec ?? 0))),
     importedRows: deduplicated.length,
   };
 }
